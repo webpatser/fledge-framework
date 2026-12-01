@@ -20,7 +20,7 @@
         "illuminate/contracts": "^13.0",
         "illuminate/macroable": "^13.0",
         "illuminate/support": "^13.0",
-        "symfony/process": "^7.4.5 || ^8.0.5"
+        "symfony/process": "^8.1.12"
     },
     "minimum-stability": "dev",
     "autoload": {

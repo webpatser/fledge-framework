@@ -20,7 +20,7 @@
         "illuminate/contracts": "^13.0",
         "illuminate/macroable": "^13.0",
         "illuminate/support": "^13.0",
-        "symfony/finder": "^7.4.0 || ^8.0.0"
+        "symfony/finder": "^8.1.12"
     },
     "suggest": {
         "ext-fileinfo": "Required to use the Filesystem class.",
