@@ -2,6 +2,20 @@
 
 All Fledge-specific changes on top of Laravel upstream. For Laravel's own changelog, see [CHANGELOG.md](CHANGELOG.md).
 
+## v13.44.1.6 - 2026-12-01
+
+### Security
+- All `symfony/*` requirements now need `^8.1.12`: the root `composer.json` and the split packages Console, Cookie, Filesystem, Http, Mail, Process, Queue, Routing, Session and Validation. They were `^7.4.0 || ^8.0.0`, and `symfony/process` was `^7.4.5 || ^8.0.5`. This is the floor for the Symfony security releases of 2026-11-24 (CVEs in http-foundation, http-kernel, routing, mailer and filesystem). Symfony 7.4 is no longer supported; Symfony 8.2 is allowed. These constraint lines are a Fledge hunk in upstream files; keep them on the next sync.
+
+### Changed
+- Port of upstream laravel/framework#62654: `Illuminate\Http\Response` passes the header bag through the Symfony constructor, because on Symfony 8.2 setting `headers` directly raises a deprecation. Upstream has it on 13.x but not in a release yet, so the next sync brings the identical change.
+
+## v13.44.1.5 - 2026-11-27
+
+### Changed
+- First-class callables replace string callbacks in `array_map()` and similar calls, so PHP 8.6 can compile them. No behavior change.
+- Touched: `Collections/Traits/EnumeratesValues`, `Database/Query/Grammars/MySqlGrammar`, `PostgresGrammar` and `SQLiteGrammar`, `JsonSchema/Deserializer`, `Serializer`, `Types/UnionType` and `ValidationRules`, `Routing/RouteUrlGenerator` and `UrlGenerator`.
+
 ## v13.44.1.4 - 2026-11-27
 
 ### Changed
