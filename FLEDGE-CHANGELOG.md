@@ -2,6 +2,12 @@
 
 All Fledge-specific changes on top of Laravel upstream. For Laravel's own changelog, see [CHANGELOG.md](CHANGELOG.md).
 
+## v13.45.0.3 - 2026-12-02
+
+### Changed
+- PHPStan 2.3.7: its turbo extension is built for PHP 8.6.0 final, and it supports partial function application.
+- The src static-analysis leg ("Source Code", `phpstan.src.neon.dist`) is re-enabled in CI, now that PHPStan no longer crashes on the `?` placeholder of partial application.
+
 ## v13.45.0.2 - 2026-12-02
 
 ### Changed
