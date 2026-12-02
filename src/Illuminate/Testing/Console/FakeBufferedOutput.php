@@ -89,7 +89,7 @@ class FakeBufferedOutput extends BufferedOutput
     public function failure()
     {
         if (count($this->expected)) {
-            return 'Output "'.reset($this->expected).'" was not printed.';
+            return 'Output "'.array_first($this->expected).'" was not printed.';
         }
 
         if ($this->outOfOrder) {
@@ -97,7 +97,7 @@ class FakeBufferedOutput extends BufferedOutput
         }
 
         if (count($this->expectedSubstrings)) {
-            return 'Output does not contain "'.reset($this->expectedSubstrings).'".';
+            return 'Output does not contain "'.array_first($this->expectedSubstrings).'".';
         }
 
         if ($this->expectsOutput === true && count($this->written) === 0) {

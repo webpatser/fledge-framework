@@ -2,6 +2,13 @@
 
 All Fledge-specific changes on top of Laravel upstream. For Laravel's own changelog, see [CHANGELOG.md](CHANGELOG.md).
 
+## v13.45.0.2 - 2026-12-02
+
+### Changed
+- PHP 8.6 optimizations on code that arrived with v13.45.0. No behavior change.
+- `Console/FakeBufferedOutput` and `FakeOutputStyle`: `array_first()` replaces `reset()`, so no internal array pointer is mutated.
+- `Validation/Concerns/ValidatesAttributes::validateNotIn()`, `valueMatchesAnyParameter()` and `validateDoesntContain()`: the native `array_any()` replaces early-return loops.
+
 ## v13.45.0.1 - 2026-12-02
 
 ### Changed

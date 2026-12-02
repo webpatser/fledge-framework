@@ -71,7 +71,7 @@ class FakeOutputStyle extends OutputStyle
             }
 
             if ($i !== array_key_first($this->questions)) {
-                PHPUnit::fail($this->failure ??= 'Question "'.$text.'" was asked before "'.reset($this->questions)[0].'".');
+                PHPUnit::fail($this->failure ??= 'Question "'.$text.'" was asked before "'.array_first($this->questions)[0].'".');
             }
 
             unset($this->questions[$i]);
@@ -96,7 +96,7 @@ class FakeOutputStyle extends OutputStyle
         }
 
         if (count($this->questions)) {
-            return 'Question "'.reset($this->questions)[0].'" was not asked.';
+            return 'Question "'.array_first($this->questions)[0].'" was not asked.';
         }
 
         return null;

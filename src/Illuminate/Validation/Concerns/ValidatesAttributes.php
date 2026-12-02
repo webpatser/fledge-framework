@@ -595,17 +595,13 @@ trait ValidatesAttributes
 
         $parameters = array_map(strval(...), $parameters);
 
-        foreach ($value as $element) {
+        return ! array_any($value, function ($element) use ($parameters) {
             if (is_array($element) || (is_object($element) && ! $element instanceof Stringable)) {
-                continue;
-            }
-
-            if (in_array((string) $element, $parameters, true)) {
                 return false;
             }
-        }
 
-        return true;
+            return in_array((string) $element, $parameters, true);
+        });
     }
 
     /**
@@ -2394,13 +2390,10 @@ trait ValidatesAttributes
      */
     public function validateNotIn($attribute, $value, $parameters)
     {
-        foreach (is_array($value) ? $value : [$value] as $element) {
-            if ($this->valueMatchesAnyParameter($element, $parameters)) {
-                return false;
-            }
-        }
-
-        return true;
+        return ! array_any(
+            is_array($value) ? $value : [$value],
+            fn ($element) => $this->valueMatchesAnyParameter($element, $parameters)
+        );
     }
 
     /**
@@ -2418,15 +2411,11 @@ trait ValidatesAttributes
 
         $value = (string) $value;
 
-        foreach ($parameters as $parameter) {
+        return array_any($parameters, function ($parameter) use ($value) {
             $parameter = (string) $parameter;
 
-            if ($value === $parameter || (is_numeric($value) && is_numeric($parameter) && $value == $parameter)) {
-                return true;
-            }
-        }
-
-        return false;
+            return $value === $parameter || (is_numeric($value) && is_numeric($parameter) && $value == $parameter);
+        });
     }
 
     /**
