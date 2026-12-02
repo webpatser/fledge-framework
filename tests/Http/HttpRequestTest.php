@@ -278,6 +278,16 @@ class HttpRequestTest extends TestCase
         $this->assertTrue($request->prefetch());
         $request->headers->set('Sec-Purpose', 'Prefetch');
         $this->assertTrue($request->prefetch());
+        $request->headers->set('Sec-Purpose', 'prefetch;prerender');
+        $this->assertTrue($request->prefetch());
+        $request->headers->set('Sec-Purpose', 'prefetch;anonymous-client-ip');
+        $this->assertTrue($request->prefetch());
+        $request->headers->set('Sec-Purpose', 'Prefetch ;prerender');
+        $this->assertTrue($request->prefetch());
+        $request->headers->set('Sec-Purpose', 'prefetchfoo');
+        $this->assertFalse($request->prefetch());
+        $request->headers->set('Sec-Purpose', 'foo;prefetch');
+        $this->assertFalse($request->prefetch());
     }
 
     public function testPjaxMethod()
@@ -1391,6 +1401,39 @@ class HttpRequestTest extends TestCase
 
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => 'APPLICATION/JSON']);
         $this->assertTrue($request->expectsJson());
+    }
+
+    #[DataProvider('jsonContentTypeCases')]
+    public function testIsJsonIsCaseInsensitive($contentType)
+    {
+        $request = Request::create('/', 'POST', [], [], [], ['CONTENT_TYPE' => $contentType], json_encode(['name' => 'taylor']));
+
+        $this->assertTrue($request->isJson());
+        $this->assertSame('taylor', $request->input('name'));
+        $this->assertSame(['name' => 'taylor'], $request->all());
+    }
+
+    public function testIsJsonIsFalseForNonJsonContentTypesRegardlessOfCase()
+    {
+        $request = Request::create('/', 'POST', [], [], [], ['CONTENT_TYPE' => 'APPLICATION/X-WWW-FORM-URLENCODED']);
+        $this->assertFalse($request->isJson());
+
+        $request = Request::create('/', 'POST', [], [], [], ['CONTENT_TYPE' => 'Text/Plain']);
+        $this->assertFalse($request->isJson());
+
+        $request = Request::create('/', 'POST');
+        $this->assertFalse($request->isJson());
+    }
+
+    public static function jsonContentTypeCases()
+    {
+        return [
+            'lowercase' => ['application/json'],
+            'uppercase' => ['APPLICATION/JSON'],
+            'mixed case' => ['Application/Json'],
+            'uppercase with charset' => ['application/JSON; charset=UTF-8'],
+            'uppercase structured suffix' => ['application/vnd.api+JSON'],
+        ];
     }
 
     public function testSessionMethod()

@@ -11,6 +11,7 @@ use Illuminate\Support\Traits\ForwardsCalls;
 use Illuminate\Support\Traits\Macroable;
 use Illuminate\Support\Uri;
 use Illuminate\Support\ViewErrorBag;
+use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\File\UploadedFile as SymfonyUploadedFile;
 use Symfony\Component\HttpFoundation\RedirectResponse as BaseRedirectResponse;
 use Uri\InvalidUriException;
@@ -178,9 +179,13 @@ class RedirectResponse extends BaseRedirectResponse implements Responsable
         bool $validateScheme = true,
         bool $validatePort = true,
     ): static {
+        if (preg_match('/[\\\\\x00-\x20\x7F]/', $this->targetUrl)) {
+            return $this->setTargetUrl($fallback);
+        }
+
         try {
             $target = Uri::of($this->targetUrl);
-        } catch (InvalidUriException) {
+        } catch (InvalidUriException|InvalidArgumentException) {
             // A target whose host cannot be normalized safely (e.g. an IDN host
             // smuggling a fullwidth URI delimiter) has no trustworthy origin.
             return $this->setTargetUrl($fallback);

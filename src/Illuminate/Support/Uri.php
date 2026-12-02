@@ -36,7 +36,27 @@ class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
      */
     public function __construct(NativeUri|Stringable|string $uri = '')
     {
-        $this->uri = $uri instanceof NativeUri ? $uri : new NativeUri(static::normalizeForRfc3986((string) $uri));
+        $this->uri = $uri instanceof NativeUri ? $uri : new NativeUri(static::normalizeForRfc3986(static::normalizeAuthorityBackslashes((string) $uri)));
+    }
+
+    /**
+     * Convert backslashes delimiting the URI authority into forward slashes, as browsers do.
+     */
+    protected static function normalizeAuthorityBackslashes(string $uri): string
+    {
+        if (! str_contains($uri, '\\')) {
+            return $uri;
+        }
+
+        return preg_replace_callback(
+            '/^((?:https?|wss?|ftp):)([\/\\\\]+)([^\/\\\\?#]*)(\\\\?)/i',
+            fn ($matches) => $matches[1]
+                .(str_contains($matches[2], '\\') ? '//' : $matches[2])
+                .$matches[3]
+                .($matches[4] === '' ? '' : '/'),
+            $uri,
+            1,
+        );
     }
 
     /**
@@ -54,11 +74,23 @@ class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
             return $uri;
         }
 
+        $uri = static::encodeBackslashes($uri);
         $uri = static::encodeIdnHost($uri);
         $uri = static::encodeUnicodePath($uri);
         $uri = static::encodeQueryBrackets($uri);
 
         return $uri;
+    }
+
+    /**
+     * Percent-encode any backslash left after authority normalization.
+     *
+     * RFC 3986 has no place for a raw backslash; league/uri encoded them as "%5C",
+     * whereas PHP's native Uri\Rfc3986\Uri rejects the whole URI.
+     */
+    protected static function encodeBackslashes(string $uri): string
+    {
+        return str_replace('\\', '%5C', $uri);
     }
 
     /**

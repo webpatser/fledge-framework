@@ -2,6 +2,19 @@
 
 All Fledge-specific changes on top of Laravel upstream. For Laravel's own changelog, see [CHANGELOG.md](CHANGELOG.md).
 
+## v13.45.0.1 - 2026-12-02
+
+### Changed
+- Sync with Laravel v13.45.0.
+- Upstream laravel/framework#62718 (authority-backslash normalization for `Uri`) is merged into Fledge's native `Uri\Rfc3986\Uri` normalization.
+- Fledge-only `encodeBackslashes()` step: remaining backslashes are percent-encoded as `%5C`, for league/uri parity. The native parser would otherwise reject them.
+- `RedirectResponse::enforceSameOrigin()` rejects targets with backslashes or control characters before parsing, and catches `InvalidUriException|InvalidArgumentException`.
+- `JobAttempted` carries the worker's peak `memoryUsage`.
+- SVG dimensions are opt-in.
+- The `distinct` validation rule is reworked.
+- `MatchesEnum` compares strictly.
+- `PendingCommand` works without Mockery, through the new `FakeBufferedOutput` and `FakeOutputStyle`.
+
 ## v13.44.1.6 - 2026-12-01
 
 ### Security

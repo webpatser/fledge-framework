@@ -263,7 +263,7 @@ That is why the canonical install line targets `webpatser/fledge-framework` dire
 
 ### Constraint compatibility
 
-All standard Composer constraint patterns resolve to the latest Fledge tag (`v13.44.1.2` as of 2026-11-25):
+All standard Composer constraint patterns resolve to the latest Fledge tag (`v13.45.0.1` as of 2026-12-02):
 
 | Constraint | Resolves to | Notes |
 |------------|------------|-------|
