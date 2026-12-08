@@ -248,7 +248,6 @@ class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
      * @param  \BackedEnum|string  $name
      * @param  mixed  $parameters
      * @param  bool  $absolute
-     * @return static
      *
      * @throws \Symfony\Component\Routing\Exception\RouteNotFoundException|\InvalidArgumentException
      */
@@ -264,7 +263,6 @@ class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
      * @param  mixed  $parameters
      * @param  \DateTimeInterface|\DateInterval|int|null  $expiration
      * @param  bool  $absolute
-     * @return static
      *
      * @throws \InvalidArgumentException
      */
@@ -280,7 +278,6 @@ class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
      * @param  \DateTimeInterface|\DateInterval|int  $expiration
      * @param  array  $parameters
      * @param  bool  $absolute
-     * @return static
      */
     public static function temporarySignedRoute($name, $expiration, $parameters = [], $absolute = true): static
     {
@@ -293,7 +290,6 @@ class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
      * @param  string|array  $action
      * @param  mixed  $parameters
      * @param  bool  $absolute
-     * @return static
      *
      * @throws \InvalidArgumentException
      */
@@ -671,7 +667,35 @@ class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
      */
     public function toString(): string
     {
-        return $this->uri->toString();
+        return static::compressIpv6Host($this->uri->toString(), $this->uri->getHost());
+    }
+
+    /**
+     * Restore the compressed form of an IPv6 host literal in a recomposed URI string.
+     *
+     * PHP's native Uri\Rfc3986\Uri recomposes IPv6 literals fully expanded
+     * ("[::1]" becomes "[0000:...:0001]") while getHost() keeps the compressed
+     * form, so the string would no longer match the host league/uri emitted.
+     */
+    protected static function compressIpv6Host(string $uri, ?string $host): string
+    {
+        if ($host === null || ! str_starts_with($host, '[') || ! str_ends_with($host, ']')) {
+            return $uri;
+        }
+
+        $packed = @inet_pton(substr($host, 1, -1));
+
+        if ($packed === false || strlen($packed) !== 16) {
+            return $uri;
+        }
+
+        $expanded = '['.implode(':', str_split(bin2hex($packed), 4)).']';
+
+        // The authority precedes the path, query and fragment, so the first
+        // occurrence is the host itself; brackets elsewhere are percent-encoded.
+        $position = stripos($uri, $expanded);
+
+        return $position === false ? $uri : substr_replace($uri, strtolower($host), $position, strlen($expanded));
     }
 
     /**
@@ -721,8 +745,6 @@ class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
 
     /**
      * Convert the object into a value that is JSON serializable.
-     *
-     * @return string
      */
     public function jsonSerialize(): string
     {

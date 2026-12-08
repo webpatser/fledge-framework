@@ -57,13 +57,12 @@ class RedirectResponse extends BaseRedirectResponse implements Responsable
     /**
      * Flash an array of input to the session.
      *
-     * @param  array|null  $input
      * @return $this
      */
     public function withInput(?array $input = null)
     {
         $this->session->flashInput($this->removeFilesFromInput(
-            ! is_null($input) ? $input : $this->request->input()
+            $input ?? $this->request->input()
         ));
 
         return $this;
@@ -72,7 +71,6 @@ class RedirectResponse extends BaseRedirectResponse implements Responsable
     /**
      * Remove all uploaded files form the given input array.
      *
-     * @param  array  $input
      * @return array
      */
     protected function removeFilesFromInput(array $input)
@@ -196,14 +194,14 @@ class RedirectResponse extends BaseRedirectResponse implements Responsable
         if ($target->host() !== $current->host() ||
             ($validateScheme && $target->scheme() !== $current->scheme()) ||
             ($validatePort && $target->port() !== $current->port())) {
-            $this->setTargetUrl($fallback);
-        } else {
-            // Emit the normalized form we actually validated, so the Location
-            // header cannot differ from the string whose host was checked.
-            $this->setTargetUrl($target->value());
+            return $this->setTargetUrl($fallback);
         }
 
-        return $this;
+        // Emit the normalized form we actually validated, so the Location
+        // header cannot differ from the string whose host was checked.
+        return $this->setTargetUrl(
+            (string) $target->withUser(null)->withHost($current->host())
+        );
     }
 
     /**
@@ -229,7 +227,6 @@ class RedirectResponse extends BaseRedirectResponse implements Responsable
     /**
      * Set the request instance.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return $this
      */
     public function setRequest(Request $request)

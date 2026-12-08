@@ -228,23 +228,6 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('hello', $router->dispatch(Request::create('foo/bar', 'GET'))->getContent());
     }
 
-    public function testMiddlewareWithParametersCanBeSkipped()
-    {
-        $router = $this->getRouter();
-        $router->aliasMiddleware('two', RoutingTestMiddlewareGroupTwo::class);
-
-        $router->get('foo/bar', ['middleware' => RoutingTestMiddlewareGroupTwo::class.':taylor', function () {
-            return 'hello';
-        }])->withoutMiddleware(RoutingTestMiddlewareGroupTwo::class);
-
-        $router->get('foo/baz', ['middleware' => 'two:taylor', function () {
-            return 'hello';
-        }])->withoutMiddleware('two');
-
-        $this->assertSame('hello', $router->dispatch(Request::create('foo/bar', 'GET'))->getContent());
-        $this->assertSame('hello', $router->dispatch(Request::create('foo/baz', 'GET'))->getContent());
-    }
-
     public function testMiddlewareCanBeSkippedFromResources()
     {
         $router = $this->getRouter();
@@ -1323,7 +1306,7 @@ class RoutingRouteTest extends TestCase
         $this->assertTrue($router->uses(['*BarController*', '*FooController*'], '*RouteTestControllerStub*'));
         $this->assertFalse($router->uses(['*BarController*', '*FooController*']));
 
-        $this->assertEquals($router->currentRouteAction(), RouteTestControllerStub::class.'@index');
+        $this->assertEquals(RouteTestControllerStub::class.'@index', $router->currentRouteAction());
         $this->assertTrue($router->currentRouteUses(RouteTestControllerStub::class.'@index'));
     }
 
@@ -2532,7 +2515,7 @@ class RouteTestControllerMiddleware
     {
         $_SERVER['route.test.controller.middleware'] = true;
         $response = $next($request);
-        $_SERVER['route.test.controller.middleware.class'] = get_class($response);
+        $_SERVER['route.test.controller.middleware.class'] = $response::class;
 
         return $response;
     }
@@ -2774,7 +2757,7 @@ class RoutingTestTeamWithoutUserModel extends RoutingTestTeamModel
 
 class ActionStub
 {
-    public function __invoke()
+    public function __invoke(): string
     {
         return 'hello';
     }

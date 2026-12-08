@@ -55,8 +55,6 @@ class PhpRedisConnection extends Connection implements ConnectionContract
      * Create a new PhpRedis connection.
      *
      * @param  \Redis  $client
-     * @param  callable|null  $connector
-     * @param  array  $config
      */
     public function __construct($client, ?callable $connector = null, array $config = [])
     {
@@ -81,7 +79,6 @@ class PhpRedisConnection extends Connection implements ConnectionContract
     /**
      * Get the values of all the given keys.
      *
-     * @param  array  $keys
      * @return array
      */
     public function mget(array $keys)
@@ -427,7 +424,6 @@ class PhpRedisConnection extends Connection implements ConnectionContract
     /**
      * Execute commands in a pipeline.
      *
-     * @param  callable|null  $callback
      * @return \Redis|array
      */
     public function pipeline(?callable $callback = null)
@@ -450,7 +446,6 @@ class PhpRedisConnection extends Connection implements ConnectionContract
     /**
      * Get multiple values using a pipeline that can safely be retried after a disconnect.
      *
-     * @param  array  $keys
      * @return array|false
      *
      * @internal
@@ -471,8 +466,6 @@ class PhpRedisConnection extends Connection implements ConnectionContract
      *
      * With $atomic, the commands run in a transaction that is sent in the same round trip.
      *
-     * @param  callable  $callback
-     * @param  bool  $atomic
      * @return array|false
      *
      * @internal
@@ -510,7 +503,6 @@ class PhpRedisConnection extends Connection implements ConnectionContract
      * Execute a pipeline and discard it if queuing or execution fails.
      *
      * @param  \Redis  $pipeline
-     * @param  callable  $callback
      * @return array|false
      */
     protected function executePipeline($pipeline, callable $callback)
@@ -583,7 +575,6 @@ class PhpRedisConnection extends Connection implements ConnectionContract
      * Subscribe to a set of given channels for messages.
      *
      * @param  array|string  $channels
-     * @param  \Closure  $callback
      * @return void
      */
     public function subscribe($channels, Closure $callback)
@@ -597,7 +588,6 @@ class PhpRedisConnection extends Connection implements ConnectionContract
      * Subscribe to a set of given channels with wildcards.
      *
      * @param  array|string  $channels
-     * @param  \Closure  $callback
      * @return void
      */
     public function psubscribe($channels, Closure $callback)
@@ -611,7 +601,6 @@ class PhpRedisConnection extends Connection implements ConnectionContract
      * Subscribe to a set of given channels for messages.
      *
      * @param  array|string  $channels
-     * @param  \Closure  $callback
      * @param  string  $method
      * @return void
      */
@@ -639,7 +628,6 @@ class PhpRedisConnection extends Connection implements ConnectionContract
     /**
      * Execute a raw command.
      *
-     * @param  array  $parameters
      * @return mixed
      */
     public function executeRaw(array $parameters)
@@ -651,7 +639,6 @@ class PhpRedisConnection extends Connection implements ConnectionContract
      * Run a command against the Redis database.
      *
      * @param  string  $method
-     * @param  array  $parameters
      * @return mixed
      *
      * @throws \RedisClusterException
@@ -686,7 +673,6 @@ class PhpRedisConnection extends Connection implements ConnectionContract
      *
      * For operations that have not yet sent a command that could have taken effect, such as opening a pipeline or a transaction.
      *
-     * @param  \Closure  $callback
      * @return mixed
      */
     protected function retryOnceOnLostConnection(Closure $callback)
@@ -713,7 +699,6 @@ class PhpRedisConnection extends Connection implements ConnectionContract
     /**
      * Rebuild the client if the given exception was caused by a lost connection.
      *
-     * @param  \Throwable  $e
      * @return void
      */
     protected function rebuildClientOnLostConnection(Throwable $e)
@@ -726,7 +711,6 @@ class PhpRedisConnection extends Connection implements ConnectionContract
     /**
      * Determine if the given exception was caused by a lost connection to the Redis server.
      *
-     * @param  \Throwable  $e
      * @return bool
      */
     protected function causedByLostConnection(Throwable $e)

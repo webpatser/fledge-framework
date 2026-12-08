@@ -57,7 +57,6 @@ class AwsCredentialCache
      * Resolve credentials while sharing a single refresh across processes.
      *
      * @param  string  $key
-     * @param  callable  $provider
      * @return \GuzzleHttp\Promise\PromiseInterface
      */
     public function resolve($key, callable $provider)
@@ -120,8 +119,6 @@ class AwsCredentialCache
      * Resolve and cache credentials before releasing the refresh lock.
      *
      * @param  string  $key
-     * @param  callable  $provider
-     * @param  \Illuminate\Contracts\Cache\Lock|null  $lock
      * @return \GuzzleHttp\Promise\PromiseInterface
      */
     protected function resolveAndCache($key, callable $provider, ?Lock $lock = null)
@@ -162,7 +159,6 @@ class AwsCredentialCache
      * Store the credentials, silently ignoring unavailable cache stores.
      *
      * @param  string  $key
-     * @param  \Aws\Credentials\CredentialsInterface  $credentials
      * @param  int  $ttl
      * @return void
      */
@@ -209,7 +205,6 @@ class AwsCredentialCache
     /**
      * Release the credential refresh lock without affecting credential resolution.
      *
-     * @param  \Illuminate\Contracts\Cache\Lock|null  $lock
      * @return void
      */
     protected function release(?Lock $lock)

@@ -18,7 +18,6 @@ class RedisTaggedCache extends TaggedCache
      *
      * Items not found in the cache will have a null value.
      *
-     * @param  array  $keys
      * @return array
      */
     public function many(array $keys)
