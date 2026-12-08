@@ -264,13 +264,10 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
     {
         $locale = $locale ?: $this->locale;
 
-        foreach (array_unique(array_merge([$locale], $this->localeArray($locale))) as $candidate) {
-            if ($this->hasForLocale($key, $candidate)) {
-                return $candidate;
-            }
-        }
-
-        return $this->fallback;
+        return array_find(
+            array_unique(array_merge([$locale], $this->localeArray($locale))),
+            fn ($candidate) => $this->hasForLocale($key, $candidate)
+        ) ?? $this->fallback;
     }
 
     /**

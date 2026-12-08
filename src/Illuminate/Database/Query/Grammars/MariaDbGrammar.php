@@ -15,6 +15,7 @@ class MariaDbGrammar extends MySqlGrammar
      *
      * @throws \RuntimeException
      */
+    #[\Override]
     public function compileInsertOrIgnoreReturning(Builder $query, array $values, array $returning, ?array $uniqueBy)
     {
         if ($uniqueBy !== null) {

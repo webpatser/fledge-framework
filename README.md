@@ -181,6 +181,7 @@ Worth knowing before going to production:
 |--------|-------|--------|
 | Native `Uri\Rfc3986\Uri` replacing `league/uri` | 3 | ~100x faster URI ops |
 | RFC 3986 normalization layer (IDN, unicode, brackets) | 1 | Compatibility bridge |
+| Compressed IPv6 hosts in `Uri::toString()` | 1 | Matches `league/uri` output |
 | Remove `symfony/polyfill-php84`, `polyfill-php85` and `polyfill-php86` | 9 | Cleaner autoloading |
 | Bump PHP to `^8.6` | 38 | Drop compatibility code |
 | Remove `version_compare` PHP 8.4 guards | 3 | No runtime branching |
@@ -189,6 +190,7 @@ Worth knowing before going to production:
 | `array_any` in `FormRequest::isKnownField` | 1 | Replace foreach early-return |
 | `array_all` in `MatchesProperties::resolveTruthTest` | 1 | Drop per-call Collection allocation |
 | `array_find` in `InterventionDriver::transformationHandlerFor` | 1 | Replace foreach early-return |
+| `array_find` in `Translator::localeForChoice` | 1 | Replace foreach early-return |
 | Pipe operator in `Pipeline::then()` | 1 | Cleaner code |
 | `#[\NoDiscard]` on Pipeline, Cache, Container, Validation | 4 | Developer safety |
 | Persistent cURL share manager | 3 | Connection pooling |
@@ -263,17 +265,17 @@ That is why the canonical install line targets `webpatser/fledge-framework` dire
 
 ### Constraint compatibility
 
-All standard Composer constraint patterns resolve to the latest Fledge tag (`v13.45.0.3` as of 2026-12-02):
+All standard Composer constraint patterns resolve to the latest Fledge tag (`v13.46.0.2` as of 2026-12-08):
 
 | Constraint | Resolves to | Notes |
 |------------|------------|-------|
-| `^13.3` | v13.45.0.3 | Recommended, accepts any 13.x release |
-| `^13.45` | v13.45.0.3 | Pins to current minor |
-| `~13.45.0` | v13.45.0.3 | Pins to 13.45.x patches and Fledge revisions |
-| `13.45.*` | v13.45.0.3 | Wildcard, identical resolution |
-| `^13.45.0.3` | v13.45.0.3 | Pin to a specific Fledge revision |
-| `~13.45.0.3` | v13.45.0.3 | Same, accepts higher Fledge patches |
-| `>=13.0` | v13.45.0.3 | Open-ended |
+| `^13.3` | v13.46.0.2 | Recommended, accepts any 13.x release |
+| `^13.46` | v13.46.0.2 | Pins to current minor |
+| `~13.46.0` | v13.46.0.2 | Pins to 13.46.x patches and Fledge revisions |
+| `13.46.*` | v13.46.0.2 | Wildcard, identical resolution |
+| `^13.46.0.2` | v13.46.0.2 | Pin to a specific Fledge revision |
+| `~13.46.0.2` | v13.46.0.2 | Same, accepts higher Fledge patches |
+| `>=13.0` | v13.46.0.2 | Open-ended |
 | `dev-fledge-13` | (does not resolve cleanly) | Dev branches need a `branch-alias` to satisfy `^13.0` constraints from other Laravel packages |
 
 Use `^13.7` in production. The 4-segment `v13.X.Y.N` versioning is fully Composer-compatible: the resolver treats the fourth segment as a regular patch component.
@@ -364,7 +366,7 @@ packages/framework/     # The Fledge framework (forked illuminate/framework)
 
 ## Known Test Failures
 
-These 4 test failures exist on **vanilla Laravel 13** with Predis against a live Redis, they are not caused by Fledge:
+On the latest gate run (17,408 tests, 16,770 passing, 637 skipped) these 4 cases report as warnings rather than failures on the dev machine. They exist on **vanilla Laravel 13** with Predis against a live Redis, they are not caused by Fledge:
 
 | Test | Root Cause |
 |------|------------|

@@ -2,6 +2,24 @@
 
 All Fledge-specific changes on top of Laravel upstream. For Laravel's own changelog, see [CHANGELOG.md](CHANGELOG.md).
 
+## v13.46.0.2 - 2026-12-08
+
+### Changed
+- PHP 8.6 optimizations on code that arrived with v13.46.0. No behavior change.
+- `Translation/Translator::localeForChoice()`: the native `array_find()` replaces an early-return loop.
+- `MariaDbGrammar::compileInsertOrIgnoreReturning()` (query) and `MariaDbGrammar::compileColumns()` (schema) carry `#[\Override]`.
+- `Testing/TestResponse::hasJsonContentType()`: a pipe chain with a `?` partial replaces the nested calls.
+
+## v13.46.0.1 - 2026-12-08
+
+### Changed
+- Sync with Laravel v13.46.0 (64 upstream commits, mostly docblock removal, constructor promotion and `::class` over `get_class()`).
+- Notable upstream features: MariaDB `insertOrIgnoreReturning`, `Worker::reportUsing()`, and `RedirectResponse::enforceSameOrigin()` now rebuilding the target from the parsed URI with user info stripped.
+- Two conflicts resolved: `Foundation/Application.php` keeps the typed `const string VERSION`; `Http/RedirectResponse.php` takes upstream's same-origin rebuild.
+
+### Fixed
+- `Support\Uri::toString()` writes IPv6 hosts in compressed form (`[::1]`), because PHP 8.6's native `Uri\Rfc3986\Uri` serializes them fully expanded. This affected `value()` and string casts with IPv6 hosts before this sync too, and surfaced through upstream's new `testEnforceSameOriginWithIpv6Host`.
+
 ## v13.45.0.3 - 2026-12-02
 
 ### Changed

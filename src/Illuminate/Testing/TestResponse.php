@@ -1841,7 +1841,7 @@ class TestResponse implements ArrayAccess
      */
     protected function hasJsonContentType()
     {
-        return strtolower(trim(Str::before((string) $this->baseResponse->headers->get('Content-Type'), ';'))) === 'application/json';
+        return ((string) $this->baseResponse->headers->get('Content-Type') |> Str::before(?, ';') |> trim(...) |> strtolower(...)) === 'application/json';
     }
 
     /**

@@ -16,6 +16,7 @@ class MariaDbGrammar extends MySqlGrammar
      * @param  string  $table
      * @return string
      */
+    #[\Override]
     public function compileColumns($schema, $table)
     {
         $isJson = "c.data_type = 'longtext' and exists (select 1 from information_schema.check_constraints k "
