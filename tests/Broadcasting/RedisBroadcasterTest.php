@@ -3,12 +3,21 @@
 namespace Illuminate\Tests\Broadcasting;
 
 use Illuminate\Broadcasting\Broadcasters\RedisBroadcaster;
+use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Config\Repository as Config;
 use Illuminate\Container\Container;
+use Illuminate\Contracts\Redis\Factory;
 use Illuminate\Http\Request;
+use Illuminate\Redis\Connections\PredisConnection;
 use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Predis\Connection\ConnectionException;
+use Predis\Connection\NodeConnectionInterface;
+use Predis\Connection\Resource\Exception\StreamInitException;
+use Predis\PredisException;
+use Predis\TimeoutException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 class RedisBroadcasterTest extends TestCase
@@ -138,6 +147,53 @@ class RedisBroadcasterTest extends TestCase
                 'c' => 'd',
             ])
         );
+    }
+
+    #[DataProvider('predisConnectionFailures')]
+    public function testBroadcastWrapsPredisConnectionFailures($class)
+    {
+        $exception = match ($class) {
+            ConnectionException::class => new ConnectionException($this->createStub(NodeConnectionInterface::class), 'Stream is already at the end'),
+            StreamInitException::class => new StreamInitException('Connection refused'),
+            TimeoutException::class => new TimeoutException($this->createStub(NodeConnectionInterface::class)),
+        };
+
+        $client = new class($exception)
+        {
+            public function __construct(protected PredisException $exception)
+            {
+            }
+
+            public function __call($method, $parameters)
+            {
+                throw $this->exception;
+            }
+        };
+
+        $redis = new class(new PredisConnection($client)) implements Factory
+        {
+            public function __construct(protected PredisConnection $connection)
+            {
+            }
+
+            public function connection($name = null)
+            {
+                return $this->connection;
+            }
+        };
+
+        $this->expectExceptionObject(new BroadcastException("Redis error: {$exception->getMessage()}."));
+
+        (new RedisBroadcaster($redis))->broadcast(['test'], 'event');
+    }
+
+    public static function predisConnectionFailures()
+    {
+        return [
+            'lost connection' => [ConnectionException::class],
+            'refused connection' => [StreamInitException::class],
+            'read timeout' => [TimeoutException::class],
+        ];
     }
 
     /**

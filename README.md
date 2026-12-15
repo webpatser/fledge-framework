@@ -202,6 +202,7 @@ Worth knowing before going to production:
 | Fiber-aware cache layer (locks, tags) | 7 | Concurrent cache ops inside Fibers |
 | Fiber-safe queue worker signal handling (fledge-loop) | 1 | Horizon/queue workers work with fiber drivers |
 | Redis required dependency for cache package | 1 | Redis is a first-class citizen |
+| Predis 3 connection failures in `PredisConnection` and `RedisBroadcaster` | 2 | Retry refused connections and read timeouts |
 
 **Queue worker caveat:** with event-loop signal handling, SIGTERM, SIGINT and SIGQUIT still reach the running job mid-run (`WorkerInterrupted`, `Interruptible::interrupted()` and `JobInterrupted` fire as on stock Laravel, and the worker quits after the job). What stays different from stock:
 
@@ -265,17 +266,17 @@ That is why the canonical install line targets `webpatser/fledge-framework` dire
 
 ### Constraint compatibility
 
-All standard Composer constraint patterns resolve to the latest Fledge tag (`v13.46.0.2` as of 2026-12-08):
+All standard Composer constraint patterns resolve to the latest Fledge tag (`v13.46.0.3` as of 2026-12-15):
 
 | Constraint | Resolves to | Notes |
 |------------|------------|-------|
-| `^13.3` | v13.46.0.2 | Recommended, accepts any 13.x release |
-| `^13.46` | v13.46.0.2 | Pins to current minor |
-| `~13.46.0` | v13.46.0.2 | Pins to 13.46.x patches and Fledge revisions |
-| `13.46.*` | v13.46.0.2 | Wildcard, identical resolution |
-| `^13.46.0.2` | v13.46.0.2 | Pin to a specific Fledge revision |
-| `~13.46.0.2` | v13.46.0.2 | Same, accepts higher Fledge patches |
-| `>=13.0` | v13.46.0.2 | Open-ended |
+| `^13.3` | v13.46.0.3 | Recommended, accepts any 13.x release |
+| `^13.46` | v13.46.0.3 | Pins to current minor |
+| `~13.46.0` | v13.46.0.3 | Pins to 13.46.x patches and Fledge revisions |
+| `13.46.*` | v13.46.0.3 | Wildcard, identical resolution |
+| `^13.46.0.3` | v13.46.0.3 | Pin to a specific Fledge revision |
+| `~13.46.0.3` | v13.46.0.3 | Same, accepts higher Fledge patches |
+| `>=13.0` | v13.46.0.3 | Open-ended |
 | `dev-fledge-13` | (does not resolve cleanly) | Dev branches need a `branch-alias` to satisfy `^13.0` constraints from other Laravel packages |
 
 Use `^13.7` in production. The 4-segment `v13.X.Y.N` versioning is fully Composer-compatible: the resolver treats the fourth segment as a regular patch component.

@@ -7,6 +7,8 @@ use Illuminate\Contracts\Redis\Connection as ConnectionContract;
 use Illuminate\Support\Collection;
 use Predis\Command\Argument\ArrayableArgument;
 use Predis\Connection\ConnectionException;
+use Predis\Connection\Resource\Exception\StreamInitException;
+use Predis\TimeoutException;
 
 /**
  * @mixin \Predis\Client
@@ -136,7 +138,7 @@ class PredisConnection extends Connection implements ConnectionContract
 
         try {
             $results = $this->command('pipeline', [$pipeline]);
-        } catch (ConnectionException) {
+        } catch (ConnectionException|StreamInitException|TimeoutException) {
             // Predis already dropped the broken connection, so the next attempt reconnects...
             $results = $this->command('pipeline', [$pipeline]);
         }
@@ -165,7 +167,7 @@ class PredisConnection extends Connection implements ConnectionContract
         while (true) {
             try {
                 return parent::command($method, $parameters);
-            } catch (ConnectionException $e) {
+            } catch (ConnectionException|StreamInitException|TimeoutException $e) {
                 // Predis already dropped the broken connection, so the next attempt reconnects.
                 if ($retries-- === 0) {
                     throw $e;

@@ -2,6 +2,24 @@
 
 All Fledge-specific changes on top of Laravel upstream. For Laravel's own changelog, see [CHANGELOG.md](CHANGELOG.md).
 
+## v13.46.0.3 - 2026-12-15
+
+### Security
+- `predis/predis` is now `^3.8.1` (was `^2.3 || ^3.0`) in `require-dev` and in the `suggest` text of the root `composer.json` and the Redis split package. The old range allowed versions with these advisories:
+  - GHSA-v32q-pmmw-cf38 (critical, up to 3.6.0): Redis command injection on cluster and replication connections.
+  - GHSA-w6f5-v2h6-g786 (critical, 3.x below 3.3.0): Redis command injection through pipelined commands on cluster and replication connections.
+  - GHSA-8hxw-46gv-qcm9 (medium, up to 3.7.0): CPU exhaustion in MONITOR event parsing.
+  - GHSA-9gpg-4h23-3w4q (medium, 3.x below 3.7.0): an aborted cluster transaction leaves MULTI open.
+  - GHSA-wv76-v8xg-gx83 (low, 3.x below 3.8.1): CPU exhaustion in RESP3 set parsing.
+- There is no `conflict` rule, so Composer does not force the upgrade. Apps that use the `predis` client should require `predis/predis: ^3.8.1` themselves.
+- These constraint lines are a Fledge hunk in upstream files; keep them on the next sync.
+
+### Fixed
+- `Redis/Connections/PredisConnection`: `command()` and `idempotentPipeline()` retry again after a refused connection or a read timeout. Predis throws `StreamInitException` (since 3.0.0) and `TimeoutException` (since 3.4.0) for these instead of `ConnectionException`, so the automatic retry and `command_retries` were skipped. `PredisClusterConnection` inherits the fix.
+- `Broadcasting/Broadcasters/RedisBroadcaster`: both exceptions are wrapped in a `BroadcastException` again.
+- A read timeout does not tell whether Redis ran the command, so a retry can run it twice, as it did on predis 2. By default only commands that are safe to repeat are retried; `command_retries` applies to every command except pipelines and transactions.
+- The catch blocks are a Fledge hunk in upstream files; keep them on the next sync.
+
 ## v13.46.0.2 - 2026-12-08
 
 ### Changed

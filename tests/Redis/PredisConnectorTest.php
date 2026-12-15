@@ -9,10 +9,14 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Predis\Connection\ConnectionException;
 use Predis\Connection\NodeConnectionInterface;
+use Predis\Connection\Resource\Exception\StreamInitException;
+use Predis\PredisException;
+use Predis\Response\ServerException;
 use Predis\Retry\Retry;
 use Predis\Retry\Strategy\EqualBackoff;
 use Predis\Retry\Strategy\ExponentialBackoff;
 use Predis\Retry\Strategy\NoBackoff;
+use Predis\TimeoutException;
 
 class PredisConnectorTest extends TestCase
 {
@@ -332,6 +336,87 @@ class PredisConnectorTest extends TestCase
         return [['pipeline'], ['transaction'], ['Pipeline']];
     }
 
+    #[DataProvider('connectionFailures')]
+    public function testConnectionRetriesReadOnlyCommandAfterAnyConnectionFailure($class)
+    {
+        $client = new FailingPredisClient($this->connectionFailure($class), failures: 1, result: 'bar');
+
+        $connection = new PredisConnection($client);
+
+        $this->assertSame('bar', $connection->command('get', ['foo']));
+        $this->assertCount(2, $client->calls);
+    }
+
+    #[DataProvider('connectionFailures')]
+    public function testConnectionHonorsCommandRetriesAfterAnyConnectionFailure($class)
+    {
+        $client = new FailingPredisClient($exception = $this->connectionFailure($class), failures: 4);
+
+        $connection = new PredisConnection($client, ['command_retries' => 2]);
+
+        try {
+            $connection->command('incr', ['foo']);
+            $this->fail("Expected {$class} was not thrown.");
+        } catch (PredisException $e) {
+            $this->assertSame($exception, $e);
+        }
+
+        $this->assertCount(3, $client->calls);
+    }
+
+    #[DataProvider('connectionFailures')]
+    public function testIdempotentPipelineIsRetriedOnceAfterAnyConnectionFailure($class)
+    {
+        $client = new FailingPredisClient($this->connectionFailure($class), failures: 1, result: ['OK']);
+
+        $connection = new PredisConnection($client);
+
+        $this->assertSame(['OK'], $connection->idempotentPipeline(fn ($pipe) => $pipe->set('foo', 'bar')));
+        $this->assertSame(['pipeline', 'pipeline'], array_column($client->calls, 0));
+    }
+
+    #[DataProvider('connectionFailures')]
+    public function testConnectionSendsNonRetryableCommandOnceAfterAnyConnectionFailure($class)
+    {
+        $client = new FailingPredisClient($exception = $this->connectionFailure($class), failures: 1);
+
+        $connection = new PredisConnection($client);
+
+        try {
+            $connection->command('incr', ['foo']);
+            $this->fail("Expected {$class} was not thrown.");
+        } catch (PredisException $e) {
+            $this->assertSame($exception, $e);
+        }
+
+        $this->assertCount(1, $client->calls);
+    }
+
+    public function testConnectionDoesNotRetryServerErrors()
+    {
+        $client = new FailingPredisClient($exception = new ServerException('ERR failed'), failures: 1);
+
+        $connection = new PredisConnection($client, ['command_retries' => 2]);
+
+        try {
+            $connection->command('get', ['foo']);
+            $this->fail('Expected ServerException was not thrown.');
+        } catch (ServerException $e) {
+            $this->assertSame($exception, $e);
+        }
+
+        $this->assertCount(1, $client->calls);
+    }
+
+    public static function connectionFailures()
+    {
+        return [
+            'lost connection' => [ConnectionException::class],
+            'refused connection' => [StreamInitException::class],
+            'read timeout' => [TimeoutException::class],
+        ];
+    }
+
     public function testConnectPassesCommandRetriesToTheConnection()
     {
         $connection = (new TestablePredisConnector)->connect(['host' => '127.0.0.1', 'command_retries' => 2], []);
@@ -342,6 +427,15 @@ class PredisConnectorTest extends TestCase
     protected function connectionException()
     {
         return new ConnectionException($this->createStub(NodeConnectionInterface::class), 'Stream is already at the end');
+    }
+
+    protected function connectionFailure($class)
+    {
+        return match ($class) {
+            ConnectionException::class => $this->connectionException(),
+            StreamInitException::class => new StreamInitException('Connection refused'),
+            TimeoutException::class => new TimeoutException($this->createStub(NodeConnectionInterface::class)),
+        };
     }
 
     protected function requiresPredisRetrySupport()
@@ -370,7 +464,7 @@ class FailingPredisClient
     public array $calls = [];
 
     public function __construct(
-        protected ConnectionException $exception,
+        protected PredisException $exception,
         protected int $failures,
         protected mixed $result = null,
     ) {

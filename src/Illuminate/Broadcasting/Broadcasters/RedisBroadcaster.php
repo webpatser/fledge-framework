@@ -10,6 +10,8 @@ use Illuminate\Redis\Connections\PredisConnection;
 use Illuminate\Support\Arr;
 use Predis\Connection\Cluster\RedisCluster;
 use Predis\Connection\ConnectionException;
+use Predis\Connection\Resource\Exception\StreamInitException;
+use Predis\TimeoutException;
 use RedisException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
@@ -151,7 +153,7 @@ class RedisBroadcaster extends Broadcaster
                     0, $payload, ...$this->formatChannels($channels)
                 );
             }
-        } catch (ConnectionException|RedisException $e) {
+        } catch (ConnectionException|StreamInitException|TimeoutException|RedisException $e) {
             throw new BroadcastException(
                 sprintf('Redis error: %s.', $e->getMessage())
             );
