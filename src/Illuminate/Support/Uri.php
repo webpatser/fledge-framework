@@ -15,10 +15,12 @@ use Illuminate\Support\Traits\Tappable;
 use JsonSerializable;
 use SensitiveParameter;
 use Stringable;
+use Uri\InvalidUriException;
 use Uri\Rfc3986\Uri as NativeUri;
 
 use function call_user_func;
 use function function_exists;
+use function in_array;
 use function is_array;
 use function is_null;
 use function strlen;
@@ -43,6 +45,27 @@ class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
     public function __construct(NativeUri|Stringable|string $uri = '')
     {
         $this->uri = $uri instanceof NativeUri ? $uri : new NativeUri(static::normalizeForRfc3986(static::normalizeAuthorityBackslashes((string) $uri)));
+
+        static::ensureWebUriHasHost($this->uri);
+    }
+
+    /**
+     * Reject web URIs without a host, such as "https:///evil.com" and "https:/evil.com".
+     *
+     * RFC 3986 reads the remainder as a path, but browsers skip any number of
+     * slashes after these schemes and read "evil.com" as the host.
+     *
+     * @throws \Uri\InvalidUriException
+     */
+    protected static function ensureWebUriHasHost(NativeUri $uri): void
+    {
+        if ((string) $uri->getHost() !== '') {
+            return;
+        }
+
+        if (in_array($uri->getScheme(), ['http', 'https', 'ws', 'wss', 'ftp'], true)) {
+            throw new InvalidUriException('The specified URI must have a host');
+        }
     }
 
     /**
@@ -71,8 +94,8 @@ class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
      * RFC 3986 is stricter than what many applications expect. This method
      * handles common cases that would otherwise be rejected:
      * - Internationalized domain names (IDN) → converted to punycode
-     * - Unicode characters in path → percent-encoded
-     * - Unencoded brackets in query string → percent-encoded
+     * - Characters such as "é", "{", "|", "[", a space or a lone "%" in the path,
+     *   query or fragment → percent-encoded
      */
     protected static function normalizeForRfc3986(string $uri): string
     {
@@ -81,11 +104,9 @@ class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
         }
 
         $uri = static::encodeBackslashes($uri);
-        $uri = static::encodeIdnHost($uri);
-        $uri = static::encodeUnicodePath($uri);
-        $uri = static::encodeQueryBrackets($uri);
+        $uri = static::encodePathQueryAndFragment($uri);
 
-        return $uri;
+        return static::encodeIdnHost($uri);
     }
 
     /**
@@ -169,67 +190,43 @@ class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
     }
 
     /**
-     * Percent-encode Unicode characters in the URI path.
+     * Percent-encode the characters RFC 3986 does not allow after the authority.
      *
-     * Characters like "汉字" become "%E6%B1%89%E5%AD%97" for RFC 3986 compliance.
+     * The scheme and authority are left alone, so encoding can never move the host.
      */
-    protected static function encodeUnicodePath(string $uri): string
+    protected static function encodePathQueryAndFragment(string $uri): string
     {
-        if (! preg_match('~^((?:[a-zA-Z][a-zA-Z0-9+.-]*://)?[^/?#]*)(/[^?#]*)?(.*)$~u', $uri, $matches)) {
+        // Most URIs need no encoding at all.
+        if (substr_count($uri, '#') < 2 &&
+            preg_match('~[^A-Za-z0-9\-._\~!$&\'()*+,;=:@/?#%\x00-\x1F\x7F]|%(?![A-Fa-f0-9]{2})~', $uri) === 0) {
             return $uri;
         }
 
-        [, $beforePath, $path, $queryAndFragment] = $matches;
-
-        if (empty($path)) {
-            return $uri;
+        if (preg_match('~^(?:[a-z][a-z0-9+.\-]*:)?(?://[^/?#]*)?~i', $uri, $matches) !== 1) {
+            throw new InvalidUriException('The specified URI is malformed');
         }
 
-        if (! preg_match('/[^\x00-\x7F]/', $path)) {
-            return $uri;
-        }
+        $parts = explode('#', substr($uri, strlen($matches[0])), 2);
 
-        $encodedPath = preg_replace_callback(
-            '/[^\x00-\x7F]+/u',
-            fn ($m) => rawurlencode($m[0]),
-            $path
-        );
-
-        return $beforePath.$encodedPath.$queryAndFragment;
+        return $matches[0]
+            .static::encodeComponent($parts[0], ':@/?')
+            .(isset($parts[1]) ? '#'.static::encodeComponent($parts[1], ':@/?') : '');
     }
 
     /**
-     * Encode unencoded brackets in the query string portion of a URI.
+     * Percent-encode the characters that may not appear in a URI component.
      *
-     * RFC 3986 requires brackets to be percent-encoded. PHP's native Uri\Rfc3986\Uri
-     * is strictly compliant and will reject URIs with unencoded brackets.
+     * Unreserved characters, sub-delimiters and the additional allowed characters
+     * are kept, as are existing percent-encoded sequences. Control characters are
+     * not encoded, so the native parser rejects them.
      */
-    protected static function encodeQueryBrackets(string $uri): string
+    protected static function encodeComponent(#[SensitiveParameter] string $value, string $allowed = ''): string
     {
-        $queryStart = strpos($uri, '?');
-
-        if ($queryStart === false) {
-            return $uri;
-        }
-
-        $fragmentStart = strpos($uri, '#', $queryStart);
-        $beforeQuery = substr($uri, 0, $queryStart + 1);
-
-        if ($fragmentStart !== false) {
-            $query = substr($uri, $queryStart + 1, $fragmentStart - $queryStart - 1);
-            $fragment = substr($uri, $fragmentStart);
-        } else {
-            $query = substr($uri, $queryStart + 1);
-            $fragment = '';
-        }
-
-        $query = preg_replace_callback(
-            '/(?<!%5[BD])(\[|\])/',
-            fn ($m) => $m[1] === '[' ? '%5B' : '%5D',
-            $query
-        );
-
-        return $beforeQuery.$query.$fragment;
+        return preg_replace_callback(
+            '~[^A-Za-z0-9\-._\~!$&\'()*+,;=%\x00-\x1F\x7F'.$allowed.']+|%(?![A-Fa-f0-9]{2})~',
+            fn (#[SensitiveParameter] array $matches): string => rawurlencode($matches[0]),
+            $value,
+        ) ?? throw new InvalidUriException('The specified URI component could not be encoded');
     }
 
     /**
@@ -420,7 +417,11 @@ class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
      */
     public function path(): string
     {
-        $path = trim((string) $this->uri->getPath(), '/');
+        // Keep the path in line with toString(), which leaves dot segments in
+        // place for URIs without a host.
+        $path = trim((string) $this->uri->getHost() === ''
+            ? $this->uri->getRawPath()
+            : $this->uri->getPath(), '/');
 
         return $path === '' ? '/' : $path;
     }
@@ -472,10 +473,10 @@ class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
             return new static($this->uri->withUserInfo(null));
         }
 
-        $userInfo = (string) $user;
+        $userInfo = static::encodeComponent((string) $user);
 
         if ($password !== null) {
-            $userInfo .= ':'.(string) $password;
+            $userInfo .= ':'.static::encodeComponent((string) $password, ':');
         }
 
         return new static($this->uri->withUserInfo($userInfo));
@@ -505,7 +506,7 @@ class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
     #[\NoDiscard]
     public function withPath(Stringable|string $path): static
     {
-        return new static($this->uri->withPath(Str::start((string) $path, '/')));
+        return new static($this->uri->withPath(static::encodeComponent(Str::start((string) $path, '/'), ':@/')));
     }
 
     /**
@@ -598,7 +599,7 @@ class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
     #[\NoDiscard]
     public function withFragment(string $fragment): static
     {
-        return new static($this->uri->withFragment($fragment));
+        return new static($this->uri->withFragment(static::encodeComponent($fragment, ':@/?')));
     }
 
     /**
@@ -657,7 +658,13 @@ class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
             return $this->value();
         }
 
-        return Str::replace($this->query()->value(), $this->query()->decode(), $this->value());
+        // Only decode the query itself: the same text may also occur in the path,
+        // where decoding "/%2Fevil.com" would produce a protocol-relative URL.
+        return preg_replace_callback(
+            '/^([^?#]*\?)([^#]*)/',
+            fn (array $matches): string => $matches[1].rawurldecode($matches[2]),
+            $this->value(),
+        );
     }
 
     /**
@@ -673,7 +680,37 @@ class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
      */
     public function toString(): string
     {
-        return static::compressIpv6Host($this->uri->toString(), $this->uri->getHost());
+        $host = $this->uri->getHost();
+
+        return $host === null || $host === ''
+            ? static::recomposeWithoutHost($this->uri)
+            : static::compressIpv6Host($this->uri->toString(), $host);
+    }
+
+    /**
+     * Recompose a URI without a host so that it can never be read as having one.
+     *
+     * Native toString() removes dot segments, which turns the path "/..//evil.com"
+     * into the protocol-relative URL "//evil.com" and "x/../javascript:alert(1)"
+     * into a URI with a scheme. The raw form keeps the path as it was given.
+     */
+    protected static function recomposeWithoutHost(NativeUri $uri): string
+    {
+        $value = $uri->toRawString();
+        $scheme = $uri->getScheme();
+
+        if ($scheme !== null) {
+            $rest = substr($value, strlen($scheme) + 1);
+
+            return $scheme.':'.($uri->getHost() === null && str_starts_with($rest, '//') ? '/.'.$rest : $rest);
+        }
+
+        // Browsers read "///evil.com" as "//evil.com", so drop the empty authority.
+        if ($uri->getHost() === '') {
+            $value = substr($value, 2 + strcspn($value, '/?#', 2));
+        }
+
+        return str_starts_with($value, '//') ? '/.'.$value : $value;
     }
 
     /**

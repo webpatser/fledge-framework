@@ -6,9 +6,12 @@ use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Traits\InteractsWithData;
 use Stringable;
 
+use function array_key_exists;
 use function count;
 use function func_get_args;
+use function ini_get;
 use function is_array;
+use function strlen;
 
 class UriQueryString implements Arrayable, Stringable
 {
@@ -96,8 +99,8 @@ class UriQueryString implements Arrayable, Stringable
      * Extract query string parameters while preserving dots in keys.
      *
      * PHP's parse_str() converts dots to underscores in keys due to historical
-     * reasons. This method provides League\Uri\QueryString::extract() compatible
-     * behavior using PHP 8.5's native capabilities.
+     * reasons. Apart from that key mangling, the resulting structure is the one
+     * parse_str() builds, and no query string makes this method throw.
      */
     protected static function extractQueryString(string $query): array
     {
@@ -105,66 +108,83 @@ class UriQueryString implements Arrayable, Stringable
             return [];
         }
 
-        $pairs = explode('&', $query);
         $result = [];
 
-        foreach ($pairs as $pair) {
-            if ($pair === '') {
+        foreach (explode('&', $query) as $pair) {
+            $parts = explode('=', $pair, 2);
+            $key = rawurldecode($parts[0]);
+
+            // Like parse_str(), ignore values without a name.
+            if ($key === '') {
                 continue;
             }
 
-            $parts = explode('=', $pair, 2);
-            $key = rawurldecode($parts[0]);
             $value = isset($parts[1]) ? rawurldecode($parts[1]) : '';
 
-            // Handle array notation in keys like key[0] or key[sub]
             if (str_contains($key, '[')) {
-                preg_match('/^([^\[]+)(.*)$/', $key, $matches);
-                $baseKey = $matches[1];
-                $arrayPath = $matches[2];
-
-                preg_match_all('/\[([^\]]*)\]/', $arrayPath, $indexMatches);
-                $indices = $indexMatches[1];
-
-                $current = &$result;
-
-                if (! isset($current[$baseKey])) {
-                    $current[$baseKey] = [];
-                }
-                $current = &$current[$baseKey];
-
-                foreach ($indices as $i => $index) {
-                    $isLast = ($i === count($indices) - 1);
-
-                    if ($index === '') {
-                        if ($isLast) {
-                            $current[] = $value;
-                        } else {
-                            $current[] = [];
-                            end($current);
-                            $current = &$current[key($current)];
-                        }
-                    } else {
-                        if (is_numeric($index)) {
-                            $index = (int) $index;
-                        }
-
-                        if ($isLast) {
-                            $current[$index] = $value;
-                        } else {
-                            if (! isset($current[$index])) {
-                                $current[$index] = [];
-                            }
-                            $current = &$current[$index];
-                        }
-                    }
-                }
+                static::assignNestedValue($result, $key, $value);
             } else {
                 $result[$key] = $value;
             }
         }
 
         return $result;
+    }
+
+    /**
+     * Assign a value to a key in array notation, such as "key[0]" or "key[sub][]".
+     */
+    protected static function assignNestedValue(array &$result, string $key, string $value): void
+    {
+        $open = strpos($key, '[');
+        $close = strpos($key, ']', $open);
+
+        // Without a name before the bracket, or without a closing bracket, the
+        // key is not array notation and is taken literally.
+        if ($open === 0 || $close === false) {
+            $result[$key] = $value;
+
+            return;
+        }
+
+        $name = substr($key, 0, $open);
+        $maxDepth = (int) ini_get('max_input_nesting_level');
+        $indices = [];
+
+        do {
+            // Like parse_str(), discard variables that are nested too deeply.
+            if (count($indices) >= $maxDepth) {
+                unset($result[$name]);
+
+                return;
+            }
+
+            $indices[] = substr($key, $open + 1, $close - $open - 1);
+            $open = $close + 1;
+        } while (($key[$open] ?? '') === '[' && ($close = strpos($key, ']', $open)) !== false);
+
+        $current = &$result[$name];
+
+        foreach ($indices as $index) {
+            // An array replaces an earlier scalar value of the same name.
+            if (! is_array($current)) {
+                $current = [];
+            }
+
+            if ($index === '' || (strlen($index) === 1 && ctype_space($index))) {
+                // There is no next index to append to after the largest integer.
+                if (array_key_exists(PHP_INT_MAX, $current)) {
+                    return;
+                }
+
+                $current = &$current[];
+            } else {
+                // PHP itself only casts canonical integers ("1", not "01" or "1.5").
+                $current = &$current[$index];
+            }
+        }
+
+        $current = $value;
     }
 
     /**
