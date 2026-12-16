@@ -386,18 +386,14 @@ abstract class Queue
                 function () use ($queue, $job, $payload, $delay, $callback) {
                     $this->raiseJobQueueingEvent($queue, $job, $payload, $delay);
 
-                    return tap($callback($payload, $queue, $delay), function ($jobId) use ($queue, $job, $payload, $delay): void {
-                        $this->raiseJobQueuedEvent($queue, $jobId, $job, $payload, $delay);
-                    });
+                    return tap($callback($payload, $queue, $delay), $this->raiseJobQueuedEvent($queue, ?, $job, $payload, $delay));
                 }
             );
         }
 
         $this->raiseJobQueueingEvent($queue, $job, $payload, $delay);
 
-        return tap($callback($payload, $queue, $delay), function ($jobId) use ($queue, $job, $payload, $delay): void {
-            $this->raiseJobQueuedEvent($queue, $jobId, $job, $payload, $delay);
-        });
+        return tap($callback($payload, $queue, $delay), $this->raiseJobQueuedEvent($queue, ?, $job, $payload, $delay));
     }
 
     /**

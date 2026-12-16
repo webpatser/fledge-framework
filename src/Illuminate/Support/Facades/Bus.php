@@ -79,9 +79,7 @@ class Bus extends Facade
             ? static::getFacadeRoot()->dispatcher
             : static::getFacadeRoot();
 
-        return tap(new BusFake($actualDispatcher, $jobsToFake, $batchRepository), function ($fake): void {
-            static::swap($fake);
-        });
+        return tap(new BusFake($actualDispatcher, $jobsToFake, $batchRepository), static::swap(...));
     }
 
     /**

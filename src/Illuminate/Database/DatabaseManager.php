@@ -340,9 +340,7 @@ class DatabaseManager implements ConnectionResolverInterface
             return $this->connection($name);
         }
 
-        return tap($this->refreshPdoConnections($name), function ($connection): void {
-            $this->dispatchConnectionEstablishedEvent($connection);
-        });
+        return tap($this->refreshPdoConnections($name), $this->dispatchConnectionEstablishedEvent(...));
     }
 
     /**

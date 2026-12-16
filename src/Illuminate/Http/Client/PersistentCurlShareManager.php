@@ -5,6 +5,9 @@ namespace Illuminate\Http\Client;
 use CurlSharePersistentHandle;
 use InvalidArgumentException;
 
+use function function_exists;
+use function in_array;
+
 /**
  * Manages persistent cURL share handles for connection pooling.
  *

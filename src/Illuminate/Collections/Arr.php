@@ -776,9 +776,7 @@ class Arr
     {
         $values = (array) $values;
 
-        return array_filter($array, function ($value) use ($values, $strict): bool {
-            return in_array($value, $values, $strict);
-        });
+        return array_filter($array, in_array(?, $values, $strict));
     }
 
     /**

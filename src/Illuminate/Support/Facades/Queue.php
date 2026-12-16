@@ -123,9 +123,7 @@ class Queue extends Facade
             ? tap(static::getFacadeRoot(), fn ($fake) => $fake->releaseUniqueJobLocks())->queue
             : static::getFacadeRoot();
 
-        return tap(new QueueFake(static::getFacadeApplication(), $jobsToFake, $actualQueueManager), function ($fake): void {
-            static::swap($fake);
-        });
+        return tap(new QueueFake(static::getFacadeApplication(), $jobsToFake, $actualQueueManager), static::swap(...));
     }
 
     /**

@@ -4,7 +4,6 @@ namespace Illuminate\Database\Eloquent\Relations\Concerns;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\RelationNotFoundException;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
 trait SupportsInverseRelations
@@ -57,7 +56,7 @@ trait SupportsInverseRelations
      */
     protected function guessInverseRelation(): ?string
     {
-        return Arr::first(
+        return array_find(
             $this->getPossibleInverseRelations(),
             fn ($relation): bool => $relation && $this->getModel()->isRelation($relation)
         );

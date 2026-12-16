@@ -671,9 +671,7 @@ trait HasAttributes
             ));
         }
 
-        return tap($relation->getResults(), function ($results) use ($method): void {
-            $this->setRelation($method, $results);
-        });
+        return tap($relation->getResults(), $this->setRelation($method, ?));
     }
 
     /**

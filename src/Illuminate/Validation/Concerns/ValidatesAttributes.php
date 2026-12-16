@@ -1982,13 +1982,7 @@ trait ValidatesAttributes
 
         [, $groupsToCompare] = $this->getDistinctValueGroups($value, 'strict');
 
-        foreach ($groupsToCompare as $group) {
-            if (in_array($value, $groups[$group] ?? [], true)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($groupsToCompare, fn ($group): bool => in_array($value, $groups[$group] ?? [], true));
     }
 
     /**

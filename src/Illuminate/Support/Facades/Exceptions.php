@@ -59,9 +59,7 @@ class Exceptions extends Facade
             ? static::getFacadeRoot()->handler()
             : static::getFacadeRoot();
 
-        return tap(new ExceptionHandlerFake($exceptionHandler, Arr::wrap($exceptions)), function ($fake): void {
-            static::swap($fake);
-        });
+        return tap(new ExceptionHandlerFake($exceptionHandler, Arr::wrap($exceptions)), static::swap(...));
     }
 
     /**

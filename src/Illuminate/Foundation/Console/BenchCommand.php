@@ -12,6 +12,11 @@ use Illuminate\Foundation\Console\Bench\Scenarios\UriScenario;
 use League\Uri\Uri as LeagueUri;
 use Symfony\Component\Console\Attribute\AsCommand;
 
+use function count;
+use function in_array;
+use function is_string;
+use function sprintf;
+
 #[AsCommand(name: 'fledge:bench')]
 class BenchCommand extends Command
 {

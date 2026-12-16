@@ -13,6 +13,7 @@ use Illuminate\Contracts\Concurrency\Driver;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Defer\DeferredCallback;
 
+use function array_key_exists;
 use function Fledge\Async\async;
 use function Fledge\Async\Future\awaitAll;
 use function Illuminate\Support\defer;

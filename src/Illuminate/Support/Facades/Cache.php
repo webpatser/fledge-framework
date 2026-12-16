@@ -98,14 +98,10 @@ class Cache extends Facade
             $instance = static::getFacadeRoot();
 
             if ($class && $instance) {
-                return tap(Mockery::spy($instance)->makePartial(), function ($spy): void {
-                    static::swap($spy);
-                });
+                return tap(Mockery::spy($instance)->makePartial(), static::swap(...));
             }
 
-            return tap($class ? Mockery::spy($class) : Mockery::spy(), function ($spy): void {
-                static::swap($spy);
-            });
+            return tap($class ? Mockery::spy($class) : Mockery::spy(), static::swap(...));
         }
     }
 }

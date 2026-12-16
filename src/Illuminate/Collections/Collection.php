@@ -1890,18 +1890,8 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
             return $this->newInstance(array_unique($this->items, SORT_REGULAR));
         }
 
-        if ($key === null && $strict === true) {
-            $canUseFastPath = true;
-            foreach ($this->items as $item) {
-                if (! is_string($item)) {
-                    $canUseFastPath = false;
-                    break;
-                }
-            }
-
-            if ($canUseFastPath) {
-                return new static(array_unique($this->items, SORT_STRING));
-            }
+        if ($key === null && $strict === true && array_all($this->items, fn ($item): bool => is_string($item))) {
+            return new static(array_unique($this->items, SORT_STRING));
         }
 
         $callback = $this->valueRetriever($key);

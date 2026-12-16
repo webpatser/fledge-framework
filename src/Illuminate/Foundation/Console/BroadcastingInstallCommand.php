@@ -5,7 +5,6 @@ namespace Illuminate\Foundation\Console;
 use Composer\InstalledVersions;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Process;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -403,7 +402,7 @@ class BroadcastingInstallCommand extends Command
             ];
         }
 
-        $filePath = Arr::first($filePaths, function ($path): bool {
+        $filePath = array_find($filePaths, function ($path): bool {
             return file_exists($path);
         });
 

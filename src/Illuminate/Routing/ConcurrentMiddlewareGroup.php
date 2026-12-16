@@ -14,6 +14,9 @@ use Symfony\Component\HttpFoundation\ParameterBag;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 
+use function array_key_exists;
+use function is_array;
+
 /**
  * Runs a group of middleware concurrently, each receiving its own clone of the
  * request, then merges their modifications back together.
@@ -32,7 +35,8 @@ class ConcurrentMiddlewareGroup
     public function __construct(
         protected Container $container,
         protected Router $router,
-    ) {}
+    ) {
+    }
 
     /**
      * Handle the request by running all group members concurrently.

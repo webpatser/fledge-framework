@@ -111,9 +111,7 @@ class StorageStore implements Store
     {
         $raw = $this->getPayload($key);
 
-        return tap(((int) $raw['data']) + $value, function ($newValue) use ($key, $raw): void {
-            $this->put($key, $newValue, $raw['time'] ?? 0);
-        });
+        return tap(((int) $raw['data']) + $value, $this->put($key, ?, $raw['time'] ?? 0));
     }
 
     /**

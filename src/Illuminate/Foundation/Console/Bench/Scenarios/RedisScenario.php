@@ -8,6 +8,8 @@ use Illuminate\Foundation\Console\Bench\Scenario;
 use LogicException;
 use Throwable;
 
+use function sprintf;
+
 class RedisScenario implements Scenario
 {
     private const KEY_PREFIX = 'fledge:bench:';

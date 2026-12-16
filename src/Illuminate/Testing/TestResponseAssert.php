@@ -97,7 +97,7 @@ class TestResponseAssert
             }
         }
 
-        if (strtolower(trim(Str::before((string) $this->response->baseResponse->headers->get('Content-Type'), ';'))) === 'application/json') {
+        if (((string) $this->response->baseResponse->headers->get('Content-Type') |> Str::before(?, ';') |> trim(...) |> strtolower(...)) === 'application/json') {
             $testJson = new AssertableJsonString($this->response->getContent());
 
             if (isset($testJson['errors'])) {

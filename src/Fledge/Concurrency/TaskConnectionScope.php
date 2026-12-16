@@ -9,6 +9,9 @@ use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\DatabaseTransactionsManager;
 use WeakMap;
 
+use function array_key_exists;
+use function in_array;
+
 /**
  * Per-task database connections for the fiber concurrency driver.
  *

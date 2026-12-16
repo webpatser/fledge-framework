@@ -144,9 +144,7 @@ class Http extends Facade
      */
     public static function fakeSequence(string $urlPattern = '*')
     {
-        $fake = tap(static::getFacadeRoot(), function ($fake): void {
-            static::swap($fake);
-        });
+        $fake = tap(static::getFacadeRoot(), static::swap(...));
 
         return $fake->fakeSequence($urlPattern);
     }

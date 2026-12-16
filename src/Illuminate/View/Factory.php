@@ -131,9 +131,7 @@ class Factory implements FactoryContract
     {
         $data = array_merge($mergeData, $this->parseData($data));
 
-        return tap($this->viewInstance($path, $path, $data), function ($view): void {
-            $this->callCreator($view);
-        });
+        return tap($this->viewInstance($path, $path, $data), $this->callCreator(...));
     }
 
     /**
@@ -155,9 +153,7 @@ class Factory implements FactoryContract
         // the caller for rendering or performing other view manipulations on this.
         $data = array_merge($mergeData, $this->parseData($data));
 
-        return tap($this->viewInstance($view, $path, $data), function ($view): void {
-            $this->callCreator($view);
-        });
+        return tap($this->viewInstance($view, $path, $data), $this->callCreator(...));
     }
 
     /**
@@ -335,7 +331,7 @@ class Factory implements FactoryContract
     {
         $extensions = array_keys($this->extensions);
 
-        return Arr::first($extensions, function ($value) use ($path): bool {
+        return array_find($extensions, function ($value) use ($path): bool {
             return str_ends_with($path, '.'.$value);
         });
     }

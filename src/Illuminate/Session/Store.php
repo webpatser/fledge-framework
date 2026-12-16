@@ -415,9 +415,7 @@ class Store implements Session
             return $value;
         }
 
-        return tap($callback(), function ($value) use ($key): void {
-            $this->put($key, $value);
-        });
+        return tap($callback(), $this->put($key, ?));
     }
 
     /**

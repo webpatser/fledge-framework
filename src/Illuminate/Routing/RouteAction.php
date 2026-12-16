@@ -2,7 +2,6 @@
 
 namespace Illuminate\Routing;
 
-use Illuminate\Support\Arr;
 use Illuminate\Support\Reflector;
 use Illuminate\Support\Str;
 use LogicException;
@@ -76,7 +75,7 @@ class RouteAction
      */
     protected static function findCallable(array $action)
     {
-        return Arr::first($action, function ($value, $key): bool {
+        return array_find($action, function ($value, $key): bool {
             return Reflector::isCallable($value) && is_numeric($key);
         });
     }

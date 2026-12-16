@@ -267,9 +267,7 @@ class Repository
             return $this->get($key);
         }
 
-        return tap(value($value), function ($value) use ($key): void {
-            $this->add($key, $value);
-        });
+        return tap(value($value), $this->add($key, ?));
     }
 
     /**
@@ -285,9 +283,7 @@ class Repository
             return $this->getHidden($key);
         }
 
-        return tap(value($value), function ($value) use ($key): void {
-            $this->addHidden($key, $value);
-        });
+        return tap(value($value), $this->addHidden($key, ?));
     }
 
     /**

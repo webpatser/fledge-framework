@@ -3,15 +3,12 @@
 namespace Illuminate\Routing;
 
 use Illuminate\Container\Util;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Reflector;
 use ReflectionClass;
 use ReflectionFunctionAbstract;
 use ReflectionMethod;
 use ReflectionParameter;
 use stdClass;
-
-use function is_null;
 
 trait ResolvesRouteDependencies
 {
@@ -101,7 +98,7 @@ trait ResolvesRouteDependencies
      */
     protected function alreadyInParameters($class, array $parameters)
     {
-        return ! is_null(Arr::first($parameters, fn ($value): bool => $value instanceof $class));
+        return array_any($parameters, fn ($value): bool => $value instanceof $class);
     }
 
     /**

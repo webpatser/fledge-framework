@@ -4,6 +4,8 @@ namespace Illuminate\Foundation\Console\Bench\Scenarios;
 
 use Illuminate\Foundation\Console\Bench\Scenario;
 
+use function function_exists;
+
 class PolyfillsScenario implements Scenario
 {
     /**

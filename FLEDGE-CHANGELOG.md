@@ -2,6 +2,18 @@
 
 All Fledge-specific changes on top of Laravel upstream. For Laravel's own changelog, see [CHANGELOG.md](CHANGELOG.md).
 
+## v13.47.0.2 - 2026-12-16
+
+### Changed
+- PHP 8.6 optimizations on code that arrived with or was touched by v13.47.0. No behavior change.
+- `Collections/Collection::unique()`: the native `array_all()` replaces the loop that checks for a strings-only collection.
+- `Validation/Concerns/ValidatesAttributes::validateInArray()` and `Routing/ResolvesRouteDependencies::alreadyInParameters()`: the native `array_any()` replaces an early-return loop and an `Arr::first()` null check.
+- The native `array_find()` replaces `Arr::first()` with a callback in `Database/Eloquent/Concerns/HasRelationships`, `Database/Eloquent/Relations/Concerns/SupportsInverseRelations`, `Database/Schema/Grammars/SQLiteGrammar`, `Foundation/Console/BroadcastingInstallCommand`, `Routing/RouteAction` and `View/Factory::getExtension()`.
+- `Testing/TestResponseAssert::injectResponseContext()`: a pipe chain with a `?` partial replaces the nested calls.
+- Partial application and first-class callables replace forwarder closures in `Collections/Arr::onlyValues()`, `Foundation/Console/Kernel::load()` and `Http/Middleware/HandleCors::getPathsByHost()`.
+- The same for `tap()` closures that only forward the tapped value: `Auth/Access/Gate`, `Cache/FileStore`, `SessionStore` and `StorageStore`, `Database/DatabaseManager`, `Database/Eloquent/Concerns/HasAttributes`, `Log/Context/Repository`, `Process/PendingProcess`, `Queue/Queue` and `QueueServiceProvider`, `Session/Store`, `View/Factory`, and the `Bus`, `Cache`, `Exceptions`, `Facade`, `Http`, `Mail`, `Notification` and `Queue` classes in `Support/Facades`.
+- Fledge-only files follow upstream's new `use function` import convention: `TaskConnectionScope`, `FiberDriver`, `PersistentCurlShareManager`, `ConcurrentMiddlewareGroup`, `BenchCommand`, `PolyfillsScenario` and `RedisScenario`.
+
 ## v13.47.0.1 - 2026-12-16
 
 ### Changed

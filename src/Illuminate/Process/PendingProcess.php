@@ -265,9 +265,7 @@ class PendingProcess
 
         try {
             if ($fake = $this->fakeFor($command = $process->getCommandline())) {
-                return tap($this->resolveSynchronousFake($command, $fake), function ($result): void {
-                    $this->factory->recordIfRecording($this, $result);
-                });
+                return tap($this->resolveSynchronousFake($command, $fake), $this->factory->recordIfRecording($this, ?));
             } elseif ($this->factory->isRecording() && $this->factory->preventingStrayProcesses()) {
                 throw new RuntimeException('Attempted process ['.$command.'] without a matching fake.');
             }

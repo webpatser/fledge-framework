@@ -69,9 +69,7 @@ abstract class Facade
         if (! static::isMock()) {
             $class = static::getMockableClass();
 
-            return tap($class ? Mockery::spy($class) : Mockery::spy(), function ($spy): void {
-                static::swap($spy);
-            });
+            return tap($class ? Mockery::spy($class) : Mockery::spy(), static::swap(...));
         }
     }
 
