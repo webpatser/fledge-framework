@@ -20,6 +20,8 @@ use Symfony\Component\HttpFoundation\InputBag;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 
+use function strlen;
+
 class HttpRequestTest extends TestCase
 {
     use TestsInteractsWithDataContract;
@@ -82,7 +84,7 @@ class HttpRequestTest extends TestCase
         $this->assertEquals($expected, $request->segment($segment, 'default'));
     }
 
-    public static function segmentProvider()
+    public static function segmentProvider(): array
     {
         return [
             ['', 1, 'default'],
@@ -102,7 +104,7 @@ class HttpRequestTest extends TestCase
         $this->assertEquals(['foo', 'bar'], $request->segments());
     }
 
-    public static function segmentsProvider()
+    public static function segmentsProvider(): array
     {
         return [
             ['', []],
@@ -889,7 +891,7 @@ class HttpRequestTest extends TestCase
         $this->assertEquals($payload, $data);
     }
 
-    public static function getPrefersCases()
+    public static function getPrefersCases(): array
     {
         return [
             ['application/json', ['json'], 'json'],
@@ -1425,7 +1427,7 @@ class HttpRequestTest extends TestCase
         $this->assertFalse($request->isJson());
     }
 
-    public static function jsonContentTypeCases()
+    public static function jsonContentTypeCases(): array
     {
         return [
             'lowercase' => ['application/json'],
@@ -1482,7 +1484,7 @@ class HttpRequestTest extends TestCase
     public function testUserResolverMakesUserAvailableAsMagicProperty()
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => 'application/json']);
-        $request->setUserResolver(function () {
+        $request->setUserResolver(function (): string {
             return 'user';
         });
         $this->assertSame('user', $request->user());

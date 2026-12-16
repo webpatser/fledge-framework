@@ -9,7 +9,10 @@ use Illuminate\Redis\Connections\PhpRedisClusterConnection;
 use Illuminate\Redis\Connections\PredisClusterConnection;
 use Illuminate\Support\Collection;
 
+use function count;
 use function Illuminate\Support\enum_value;
+use function is_null;
+use function is_string;
 
 class RedisTaggedCache extends TaggedCache
 {
@@ -23,7 +26,7 @@ class RedisTaggedCache extends TaggedCache
     public function many(array $keys)
     {
         $defaults = (new Collection($keys))
-            ->mapWithKeys(fn ($value, $key) => [is_string($key) ? $key : enum_value($value) => is_string($key) ? $value : null])
+            ->mapWithKeys(fn ($value, $key): array => [is_string($key) ? $key : enum_value($value) => is_string($key) ? $value : null])
             ->all();
 
         $taggedKeys = [];
@@ -227,7 +230,7 @@ class RedisTaggedCache extends TaggedCache
 
         foreach ($this->tags->getNames() as $name) {
             $entries = (new RedisTagSet($this->store, [$name]))->entries()
-                ->map(fn (string $key) => $prefix.$key)
+                ->map(fn (string $key): string => $prefix.$key)
                 ->chunk(1000);
 
             foreach ($entries as $keysToBeDeleted) {
@@ -272,7 +275,7 @@ class RedisTaggedCache extends TaggedCache
         $prefix = $this->store->getPrefix();
 
         $entries = $this->tags->entries()
-            ->map(fn (string $key) => $prefix.$key)
+            ->map(fn (string $key): string => $prefix.$key)
             ->chunk(1000);
 
         $connection = $this->store->connection();
@@ -291,7 +294,7 @@ class RedisTaggedCache extends TaggedCache
     protected function deleteChunk($connection, $cacheKeys): void
     {
         if ($connection instanceof PredisClusterConnection) {
-            $connection->pipeline(function ($connection) use ($cacheKeys) {
+            $connection->pipeline(function ($connection) use ($cacheKeys): void {
                 foreach ($cacheKeys as $cacheKey) {
                     $connection->del($cacheKey);
                 }

@@ -20,17 +20,17 @@ class DatabaseMySqlConnectionTest extends MySqlTestCase
     const JSON_COL = 'json_col';
     const FLOAT_VAL = 0.2;
 
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         if (! Schema::hasTable(self::TABLE)) {
-            Schema::create(self::TABLE, function (Blueprint $table) {
+            Schema::create(self::TABLE, function (Blueprint $table): void {
                 $table->json(self::JSON_COL)->nullable();
                 $table->float(self::FLOAT_COL)->nullable();
             });
         }
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         Schema::drop(self::TABLE);
     }
@@ -47,7 +47,7 @@ class DatabaseMySqlConnectionTest extends MySqlTestCase
         );
     }
 
-    public static function floatComparisonsDataProvider()
+    public static function floatComparisonsDataProvider(): array
     {
         return [
             [0.2, '=', true],
@@ -97,7 +97,7 @@ class DatabaseMySqlConnectionTest extends MySqlTestCase
         $this->assertSame(! $expected, DB::table(self::TABLE)->whereNotNull(self::JSON_COL.'->'.$key)->exists());
     }
 
-    public static function jsonWhereNullDataProvider()
+    public static function jsonWhereNullDataProvider(): array
     {
         return [
             'key not exists' => [true, 'invalid'],
@@ -145,7 +145,7 @@ class DatabaseMySqlConnectionTest extends MySqlTestCase
         $this->assertSame($count, DB::table(self::TABLE)->whereJsonContainsKey($column)->count());
     }
 
-    public static function jsonContainsKeyDataProvider()
+    public static function jsonContainsKeyDataProvider(): array
     {
         return [
             'string key' => [4, 'json_col->foo'],
@@ -174,14 +174,14 @@ class DatabaseMySqlConnectionTest extends MySqlTestCase
     public function testLastInsertIdIsPreserved()
     {
         if (! Schema::hasTable('auto_id_table')) {
-            Schema::create('auto_id_table', function (Blueprint $table) {
+            Schema::create('auto_id_table', function (Blueprint $table): void {
                 $table->id();
             });
         }
 
         try {
             static $callbackExecuted = false;
-            DB::listen(function (QueryExecuted $event) use (&$callbackExecuted) {
+            DB::listen(function (QueryExecuted $event) use (&$callbackExecuted): void {
                 DB::getPdo()->query('SELECT 1');
                 $callbackExecuted = true;
             });

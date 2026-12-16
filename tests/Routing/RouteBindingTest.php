@@ -16,7 +16,7 @@ class RouteBindingTest extends TestCase
     {
         $container = Container::getInstance();
 
-        $route = new Route('GET', '/users/{user}', function () {
+        $route = new Route('GET', '/users/{user}', function (): void {
         });
 
         $callback = RouteBinding::forModel($container, ExplicitRouteBindingUser::class);
@@ -27,7 +27,7 @@ class RouteBindingTest extends TestCase
     {
         $container = Container::getInstance();
 
-        $route = new Route('GET', '/users/{user}', function () {
+        $route = new Route('GET', '/users/{user}', function (): void {
         });
 
         $callback = RouteBinding::forModel($container, ExplicitRouteBindingSoftDeletableUser::class);
@@ -40,7 +40,7 @@ class RouteBindingTest extends TestCase
     {
         $container = Container::getInstance();
 
-        $route = (new Route('GET', '/users/{user}', function () {
+        $route = (new Route('GET', '/users/{user}', function (): void {
         }))->withTrashed();
 
         $callback = RouteBinding::forModel($container, ExplicitRouteBindingSoftDeletableUser::class);
@@ -50,7 +50,7 @@ class RouteBindingTest extends TestCase
 
 class ExplicitRouteBindingUser extends Model
 {
-    public function resolveRouteBinding($value, $field = null)
+    public function resolveRouteBinding($value, $field = null): self
     {
         return new self();
     }

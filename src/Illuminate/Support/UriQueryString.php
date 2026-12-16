@@ -6,6 +6,10 @@ use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Traits\InteractsWithData;
 use Stringable;
 
+use function count;
+use function func_get_args;
+use function is_array;
+
 class UriQueryString implements Arrayable, Stringable
 {
     use InteractsWithData;

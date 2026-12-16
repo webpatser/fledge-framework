@@ -21,6 +21,15 @@ use Throwable;
 use Traversable;
 use voku\helper\ASCII;
 
+use function array_key_exists;
+use function call_user_func;
+use function count;
+use function in_array;
+use function is_array;
+use function is_null;
+use function is_string;
+use function strlen;
+
 class Str
 {
     use Macroable;
@@ -1828,7 +1837,7 @@ class Str
         if ($normalize) {
             $value = preg_replace_callback(
                 '/(^|[-_ \s])([A-Z]+)(?=[-_ \s]|$)/u',
-                fn ($m) => $m[1].static::lower($m[2]),
+                fn ($m): string => $m[1].static::lower($m[2]),
                 $value
             );
         }
@@ -1901,7 +1910,7 @@ class Str
             return substr_replace($string, $replace, $offset, $length);
         }
 
-        $replaceSubstring = function ($string, $replace, $offset, $length) {
+        $replaceSubstring = function ($string, $replace, $offset, $length): string {
             $length ??= static::length($string);
 
             return mb_substr($string, 0, $offset)
@@ -2021,7 +2030,7 @@ class Str
     {
         $pattern = '/(^|['.preg_quote($separators, '/').'])(\p{Ll})/u';
 
-        return preg_replace_callback($pattern, function ($matches) {
+        return preg_replace_callback($pattern, function ($matches): string {
             return $matches[1].mb_strtoupper($matches[2]);
         }, $string);
     }
@@ -2070,7 +2079,7 @@ class Str
 
         $replaced = [];
 
-        $skeleton = preg_replace_callback('/[\x80-\xFF][\x80-\xBF]*|\x1A/', function ($match) use (&$replaced) {
+        $skeleton = preg_replace_callback('/[\x80-\xFF][\x80-\xBF]*|\x1A/', function ($match) use (&$replaced): string {
             $replaced[] = $match[0];
 
             return "\x1A";

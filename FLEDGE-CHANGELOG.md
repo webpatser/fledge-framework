@@ -2,6 +2,17 @@
 
 All Fledge-specific changes on top of Laravel upstream. For Laravel's own changelog, see [CHANGELOG.md](CHANGELOG.md).
 
+## v13.47.0.1 - 2026-12-16
+
+### Changed
+- Sync with Laravel v13.47.0 (62 upstream commits, 1,576 files, mostly mechanical: `use function` imports, closure return types and constructor promotion).
+- Notable upstream changes: the phpredis connection retries once when the connection is lost while connecting, and `causedByLostConnection()` moved to the new `Illuminate\Redis\DetectsLostConnections` trait; MariaDB JSON selectors return objects and arrays; `UniqueJobSkipped` for queued listeners; validation of date comparisons against wildcard fields; `eachSpread` and `mapSpread` on lazy chunks; `assertBatchedJob`.
+- 14 conflicts resolved. Fledge idioms (`array_all`, `array_any`, `array_first`, `array_last`, `array_is_list`, the `?` partial, the typed constants) stay and take upstream's new closure return types. `Queue/Worker`, `Database/DatabaseServiceProvider` and `Cache/RedisTaggedCache` keep their Fledge logic and gain the same return types.
+- `Redis/Connections/PhpRedisConnection` now uses upstream's `DetectsLostConnections` trait. Our own copy of `causedByLostConnection()` and the `LOST_CONNECTION_MESSAGES` constant are gone.
+
+### Fixed
+- `Foundation/Cloud/QueueConnector::configureWorker()` registered the `LostConnectionDetector` extension twice, so the detector was wrapped in `AgentAwareLostConnectionDetector` twice. The duplicate is removed.
+
 ## v13.46.0.3 - 2026-12-15
 
 ### Security

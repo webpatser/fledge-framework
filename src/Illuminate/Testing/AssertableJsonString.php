@@ -12,7 +12,10 @@ use Illuminate\Support\Str;
 use Illuminate\Testing\Assert as PHPUnit;
 use JsonSerializable;
 
+use function count;
 use function Illuminate\Support\enum_value;
+use function is_array;
+use function is_null;
 
 class AssertableJsonString implements ArrayAccess, Countable
 {
@@ -231,7 +234,7 @@ class AssertableJsonString implements ArrayAccess, Countable
         PHPUnit::assertFalse(
             array_any(
                 array_keys(Arr::dot((array) $this->json())),
-                fn ($key) => preg_match($pattern, $key) === 1
+                fn ($key): bool => preg_match($pattern, $key) === 1
             ),
             "Found unexpected path [{$path}] within the response JSON."
         );

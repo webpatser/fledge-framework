@@ -13,6 +13,11 @@ use Illuminate\Support\Traits\TransformsToResourceCollection;
 use Stringable;
 use Traversable;
 
+use function call_user_func;
+use function count;
+use function is_array;
+use function is_null;
+
 /**
  * @template TKey of array-key
  *
@@ -169,7 +174,7 @@ abstract class AbstractPaginator implements CanBeEscapedWhenCastToString, Htmlab
     public function getUrlRange($start, $end)
     {
         return Collection::range($start, $end)
-            ->mapWithKeys(fn ($page) => [$page => $this->url($page)])
+            ->mapWithKeys(fn ($page): array => [$page => $this->url($page)])
             ->all();
     }
 

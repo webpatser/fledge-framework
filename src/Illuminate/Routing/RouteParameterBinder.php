@@ -4,6 +4,10 @@ namespace Illuminate\Routing;
 
 use Illuminate\Support\Arr;
 
+use function array_slice;
+use function is_null;
+use function is_string;
+
 class RouteParameterBinder
 {
     /**
@@ -79,7 +83,7 @@ class RouteParameterBinder
 
         $parameters = array_intersect_key($matches, array_flip($parameterNames));
 
-        return array_filter($parameters, function ($value) {
+        return array_filter($parameters, function ($value): bool {
             return is_string($value) && $value !== '';
         });
     }

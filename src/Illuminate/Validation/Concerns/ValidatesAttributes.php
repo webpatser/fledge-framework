@@ -26,11 +26,29 @@ use Illuminate\Validation\FakeDnsGetRecordWrapper;
 use Illuminate\Validation\Rules\Exists;
 use Illuminate\Validation\Rules\Unique;
 use Illuminate\Validation\ValidationData;
+use Illuminate\Validation\ValidationRuleParser;
 use InvalidArgumentException;
 use Stringable;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use ValueError;
+
+use function array_key_exists;
+use function array_slice;
+use function count;
+use function gettype;
+use function in_array;
+use function is_array;
+use function is_bool;
+use function is_float;
+use function is_int;
+use function is_null;
+use function is_object;
+use function is_resource;
+use function is_scalar;
+use function is_string;
+use function sprintf;
+use function strlen;
 
 trait ValidatesAttributes
 {
@@ -282,7 +300,8 @@ trait ValidatesAttributes
             return $this->checkDateTimeOrder($format, $value, $parameters[0], $operator);
         }
 
-        if (is_null($date = $this->getDateTimestamp($parameters[0]))) {
+        if ($this->comparesToWildcardField() ||
+            is_null($date = $this->getDateTimestamp($parameters[0]))) {
             $date = $this->getDateTimestamp($this->getValue($parameters[0]));
         }
 
@@ -330,7 +349,8 @@ trait ValidatesAttributes
 
         $format = $this->getDateFormat($second) ?: $format;
 
-        if (! $secondDate = $this->getDateTimeWithOptionalFormat($format, $second)) {
+        if ($this->comparesToWildcardField() ||
+            ! $secondDate = $this->getDateTimeWithOptionalFormat($format, $second)) {
             if (is_null($second = $this->getValue($second))) {
                 return true;
             }
@@ -903,9 +923,8 @@ trait ValidatesAttributes
      * @param  array<string,string>  $parameters
      * @param  int  $width
      * @param  int  $height
-     * @return bool
      */
-    private function failsMinRatioCheck($parameters, $width, $height)
+    private function failsMinRatioCheck($parameters, $width, $height): bool
     {
         if (! isset($parameters['min_ratio'])) {
             return false;
@@ -926,9 +945,8 @@ trait ValidatesAttributes
      * @param  array<string,string>  $parameters
      * @param  int  $width
      * @param  int  $height
-     * @return bool
      */
-    private function failsMaxRatioCheck($parameters, $width, $height)
+    private function failsMaxRatioCheck($parameters, $width, $height): bool
     {
         if (! isset($parameters['max_ratio'])) {
             return false;
@@ -1011,7 +1029,7 @@ trait ValidatesAttributes
 
         foreach ($groupsToCompare as $group) {
             if (str_starts_with($group, 'equal-to:')) {
-                $groups[$group] ??= array_slice(array_filter($values, fn ($item) => $item == $value), 0, 2, true);
+                $groups[$group] ??= array_slice(array_filter($values, fn ($item): bool => $item == $value), 0, 2, true);
             }
 
             yield from $groups[$group] ?? [];
@@ -1174,7 +1192,7 @@ trait ValidatesAttributes
 
         return [
             array_fill_keys(["$type:$float", ...$exact], ''),
-            [...$exact, ...array_map(fn ($type) => "$type:$float", $typesComparedAsFloats), 'any'],
+            [...$exact, ...array_map(fn ($type): string => "$type:$float", $typesComparedAsFloats), 'any'],
         ];
     }
 
@@ -1228,7 +1246,7 @@ trait ValidatesAttributes
             return $values;
         }
 
-        $groups = $this->distinctValueGroups[$this->getPrimaryAttribute($attribute)][(int) $ignoreCase] ??= (function () use ($values, $ignoreCase) {
+        $groups = $this->distinctValueGroups[$this->getPrimaryAttribute($attribute)][(int) $ignoreCase] ??= (function () use ($values, $ignoreCase): array {
             $groups = [];
 
             foreach ($values as $key => $item) {
@@ -1314,7 +1332,7 @@ trait ValidatesAttributes
 
         $pattern = str_replace('\*', '[^.]*', preg_quote($attribute, '#'));
 
-        return Arr::where(Arr::dot($attributeData), function ($value, $key) use ($pattern) {
+        return Arr::where(Arr::dot($attributeData), function ($value, $key) use ($pattern): bool {
             return (bool) preg_match('#^'.$pattern.'\z#', $key);
         });
     }
@@ -1960,15 +1978,46 @@ trait ValidatesAttributes
     {
         $this->requireParameterCount(1, $parameters, 'in_array');
 
-        $explicitPath = ValidationData::getLeadingExplicitAttributePath($parameters[0]);
+        $groups = $this->getInArrayValueGroups($parameters[0]);
+
+        [, $groupsToCompare] = $this->getDistinctValueGroups($value, 'strict');
+
+        foreach ($groupsToCompare as $group) {
+            if (in_array($value, $groups[$group] ?? [], true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Get the values of the given attribute for the "in_array" rule, grouped by value.
+     *
+     * @param  string  $attribute
+     * @return array<string, array>
+     */
+    protected function getInArrayValueGroups($attribute)
+    {
+        if (property_exists($this, 'inArrayValueGroups') && array_key_exists($attribute, $this->inArrayValueGroups)) {
+            return $this->inArrayValueGroups[$attribute];
+        }
+
+        $explicitPath = ValidationData::getLeadingExplicitAttributePath($attribute);
 
         $attributeData = ValidationData::extractDataFromPath($explicitPath, $this->data);
 
-        $otherValues = Arr::where(Arr::dot($attributeData), function ($value, $key) use ($parameters) {
-            return Str::is($parameters[0], $key);
+        $values = Arr::where(Arr::dot($attributeData), function ($value, $key) use ($attribute) {
+            return Str::is($attribute, $key);
         });
 
-        return in_array($value, $otherValues, true);
+        $groups = $this->groupDistinctValues($values, 'strict');
+
+        if (property_exists($this, 'inArrayValueGroups')) {
+            $this->inArrayValueGroups[$attribute] = $groups;
+        }
+
+        return $groups;
     }
 
     /**
@@ -3005,7 +3054,7 @@ trait ValidatesAttributes
      */
     protected function anyFailingRequired(array $attributes)
     {
-        return array_any($attributes, fn ($key) => ! $this->validateRequired($key, $this->getValue($key)));
+        return array_any($attributes, fn ($key): bool => ! $this->validateRequired($key, $this->getValue($key)));
     }
 
     /**
@@ -3015,7 +3064,7 @@ trait ValidatesAttributes
      */
     protected function allFailingRequired(array $attributes)
     {
-        return array_all($attributes, fn ($key) => ! $this->validateRequired($key, $this->getValue($key)));
+        return array_all($attributes, fn ($key): bool => ! $this->validateRequired($key, $this->getValue($key)));
     }
 
     /**
@@ -3255,6 +3304,22 @@ trait ValidatesAttributes
     }
 
     /**
+     * Determine if the current rule compares against a wildcard field, whose asterisks were replaced by data keys.
+     *
+     * @return bool
+     */
+    protected function comparesToWildcardField()
+    {
+        if (! is_string($this->currentRule)) {
+            return false;
+        }
+
+        [, $parameters] = ValidationRuleParser::parse($this->currentRule);
+
+        return str_contains($parameters[0] ?? '', '*');
+    }
+
+    /**
      * Determine if a comparison passes between the given values.
      *
      * @param  mixed  $first
@@ -3396,7 +3461,7 @@ trait ValidatesAttributes
             : Str::after($stringValue, 'E'));
 
         $withinRange = (
-            $this->ensureExponentWithinAllowedRangeUsing ?? fn ($scale) => $scale <= 1000 && $scale >= -1000
+            $this->ensureExponentWithinAllowedRangeUsing ?? fn ($scale): bool => $scale <= 1000 && $scale >= -1000
         )($scale, $attribute, $value);
 
         if (! $withinRange) {

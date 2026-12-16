@@ -32,7 +32,21 @@ use SortDirection;
 use Traversable;
 use UnitEnum;
 
+use function array_key_exists;
+use function array_slice;
+use function count;
+use function func_get_args;
+use function func_num_args;
 use function Illuminate\Support\enum_value;
+use function in_array;
+use function is_array;
+use function is_bool;
+use function is_float;
+use function is_int;
+use function is_null;
+use function is_object;
+use function is_string;
+use function sprintf;
 
 class Builder implements BuilderContract
 {
@@ -1039,7 +1053,7 @@ class Builder implements BuilderContract
      */
     protected function addArrayOfWheres($column, $boolean, $method = 'where')
     {
-        return $this->whereNested(function ($query) use ($column, $method, $boolean) {
+        return $this->whereNested(function ($query) use ($column, $method, $boolean): void {
             foreach ($column as $key => $value) {
                 if (is_numeric($key) && is_array($value)) {
                     $query->{$method}(...array_values($value), boolean: $boolean);
@@ -1143,7 +1157,7 @@ class Builder implements BuilderContract
         );
 
         if (is_array($column)) {
-            return $this->whereNested(function ($query) use ($column, $operator, $value, $boolean) {
+            return $this->whereNested(function ($query) use ($column, $operator, $value, $boolean): void {
                 $query->where($column, $operator, $value, $boolean);
             }, $boolean.' not');
         }
@@ -2652,7 +2666,7 @@ class Builder implements BuilderContract
             $value, $operator, func_num_args() === 2
         );
 
-        $this->whereNested(function ($query) use ($columns, $operator, $value) {
+        $this->whereNested(function ($query) use ($columns, $operator, $value): void {
             foreach ($columns as $column) {
                 $query->where($column, $operator, $value, 'and');
             }
@@ -2693,7 +2707,7 @@ class Builder implements BuilderContract
             $value, $operator, func_num_args() === 2
         );
 
-        $this->whereNested(function ($query) use ($columns, $operator, $value) {
+        $this->whereNested(function ($query) use ($columns, $operator, $value): void {
             foreach ($columns as $column) {
                 $query->where($column, $operator, $value, 'or');
             }
@@ -3385,7 +3399,7 @@ class Builder implements BuilderContract
     protected function removeExistingOrdersFor($column)
     {
         return (new Collection($this->orders))
-            ->reject(fn ($order) => isset($order['column']) && $order['column'] === $column)
+            ->reject(fn ($order): bool => isset($order['column']) && $order['column'] === $column)
             ->values()
             ->all();
     }
@@ -3692,7 +3706,7 @@ class Builder implements BuilderContract
             $keysToRemove[] = '@laravel_group := '.$this->grammar->wrap('pivot_'.$column);
         }
 
-        $items->each(function ($item) use ($keysToRemove) {
+        $items->each(function ($item) use ($keysToRemove): void {
             foreach ($keysToRemove as $key) {
                 unset($item->$key);
             }
@@ -4400,7 +4414,7 @@ class Builder implements BuilderContract
     {
         $this->applyBeforeQueryCallbacks();
 
-        $values = (new Collection($values))->map(function ($value) {
+        $values = (new Collection($values))->map(function ($value): array {
             if ($value instanceof Collection) {
                 $value = $value->all();
             }
@@ -4825,7 +4839,7 @@ class Builder implements BuilderContract
     public function cleanBindings(array $bindings)
     {
         return (new Collection($bindings))
-            ->reject(function ($binding) {
+            ->reject(function ($binding): bool {
                 return $binding instanceof ExpressionContract;
             })
             ->map($this->castBinding(...))
@@ -4954,7 +4968,7 @@ class Builder implements BuilderContract
      */
     public function cloneWithout(array $properties)
     {
-        return tap($this->clone(), function ($clone) use ($properties) {
+        return tap($this->clone(), function ($clone) use ($properties): void {
             foreach ($properties as $property) {
                 $clone->{$property} = null;
             }
@@ -4968,7 +4982,7 @@ class Builder implements BuilderContract
      */
     public function cloneWithoutBindings(array $except)
     {
-        return tap($this->clone(), function ($clone) use ($except) {
+        return tap($this->clone(), function ($clone) use ($except): void {
             foreach ($except as $type) {
                 $clone->bindings[$type] = [];
             }

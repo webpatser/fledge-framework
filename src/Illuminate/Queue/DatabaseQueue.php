@@ -19,6 +19,7 @@ use SortDirection;
 use Throwable;
 
 use function Illuminate\Support\enum_value;
+use function is_object;
 
 class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
 {
@@ -382,7 +383,7 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
                 $this->registerRollbackCallbacksForJobsThatDispatchAfterCommit($job);
             }
 
-            $jobs = (new Collection($afterCommit))->map(function ($job) use ($queue, $data) {
+            $jobs = (new Collection($afterCommit))->map(function ($job) use ($queue, $data): array {
                 $delay = is_object($job) ? $this->getAttributeValue($job, Delay::class, 'delay') : null;
 
                 return [
@@ -391,7 +392,7 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
                 ];
             })->all();
 
-            $this->container->make('db.transactions')->addCallback(function () use ($queue, $jobs) {
+            $this->container->make('db.transactions')->addCallback(function () use ($queue, $jobs): void {
                 $now = $this->availableAt();
 
                 $this->database->table($this->table)->insert((new Collection($jobs))->map(
@@ -507,7 +508,7 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
         $job = $this->database->table($this->table)
             ->lock($this->getLockForPopping())
             ->where('queue', $this->getQueue($queue))
-            ->where(function ($query) {
+            ->where(function ($query): void {
                 $this->isAvailable($query);
                 $this->isReservedButExpired($query);
             })
@@ -562,7 +563,7 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
      */
     protected function isAvailable($query)
     {
-        $query->where(function ($query) {
+        $query->where(function ($query): void {
             $query->whereNull('reserved_at')
                 ->where('available_at', '<=', $this->currentTime());
         });
@@ -578,7 +579,7 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
     {
         $expiration = Carbon::now()->subSeconds($this->retryAfter)->getTimestamp();
 
-        $query->orWhere(function ($query) use ($expiration) {
+        $query->orWhere(function ($query) use ($expiration): void {
             $query->where('reserved_at', '<=', $expiration);
         });
     }
@@ -628,7 +629,7 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
      */
     public function deleteReserved($queue, $id)
     {
-        $this->database->transaction(function () use ($id) {
+        $this->database->transaction(function () use ($id): void {
             if ($this->database->table($this->table)->lockForUpdate()->find($id)) {
                 $this->database->table($this->table)->where('id', $id)->delete();
             }
@@ -645,7 +646,7 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
      */
     public function deleteAndRelease($queue, $job, $delay)
     {
-        $this->database->transaction(function () use ($queue, $job, $delay) {
+        $this->database->transaction(function () use ($queue, $job, $delay): void {
             if ($this->database->table($this->table)->lockForUpdate()->find($job->getJobId())) {
                 $this->database->table($this->table)->where('id', $job->getJobId())->delete();
             }

@@ -16,7 +16,17 @@ use InvalidArgumentException;
 use ReflectionClass;
 use ReflectionFunction;
 
+use function array_slice;
+use function call_user_func;
+use function count;
+use function dirname;
+use function func_get_args;
 use function Illuminate\Support\enum_value;
+use function is_array;
+use function is_callable;
+use function is_null;
+use function is_object;
+use function is_string;
 
 class Gate implements GateContract
 {
@@ -116,7 +126,7 @@ class Gate implements GateContract
     {
         $abilities = is_array($ability) ? $ability : func_get_args();
 
-        return array_all($abilities, fn ($ability) => isset($this->abilities[enum_value($ability)]));
+        return array_all($abilities, fn ($ability): bool => isset($this->abilities[enum_value($ability)]));
     }
 
     /**
@@ -434,7 +444,7 @@ class Gate implements GateContract
         // if that is required for this application. Then we'll return the result.
         return tap($this->callAfterCallbacks(
             $user, $ability, $arguments, $result
-        ), function ($result) use ($user, $ability, $arguments) {
+        ), function ($result) use ($user, $ability, $arguments): void {
             $this->dispatchGateEvaluatedEvent($user, $ability, $arguments, $result);
         });
     }
@@ -621,7 +631,7 @@ class Gate implements GateContract
             return $this->abilities[$ability];
         }
 
-        return function () {
+        return function (): void {
             //
         };
     }
@@ -712,14 +722,14 @@ class Gate implements GateContract
 
         $classDirnameSegments = explode('\\', $classDirname);
 
-        return Arr::wrap(Collection::times(count($classDirnameSegments), function ($index) use ($class, $classDirnameSegments) {
+        return Arr::wrap(Collection::times(count($classDirnameSegments), function ($index) use ($class, $classDirnameSegments): string {
             $classDirname = implode('\\', array_slice($classDirnameSegments, 0, $index));
 
             return $classDirname.'\\Policies\\'.class_basename($class).'Policy';
         })->when(str_contains($classDirname, '\\Models\\'), function ($collection) use ($class, $classDirname) {
             return $collection->concat([str_replace('\\Models\\', '\\Policies\\', $classDirname).'\\'.class_basename($class).'Policy'])
                 ->concat([str_replace('\\Models\\', '\\Models\\Policies\\', $classDirname).'\\'.class_basename($class).'Policy']);
-        })->reverse()->values()->first(function ($class) {
+        })->reverse()->values()->first(function ($class): bool {
             return class_exists($class);
         }) ?: [$classDirname.'\\Policies\\'.class_basename($class).'Policy']);
     }

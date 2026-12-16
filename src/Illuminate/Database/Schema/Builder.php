@@ -11,6 +11,12 @@ use InvalidArgumentException;
 use LogicException;
 use RuntimeException;
 
+use function call_user_func;
+use function count;
+use function in_array;
+use function is_null;
+use function is_string;
+
 class Builder
 {
     use Macroable;
@@ -510,7 +516,7 @@ class Builder
      */
     public function create($table, Closure $callback)
     {
-        $this->build(tap($this->createBlueprint($table), function ($blueprint) use ($callback) {
+        $this->build(tap($this->createBlueprint($table), function ($blueprint) use ($callback): void {
             $blueprint->create();
 
             $callback($blueprint);
@@ -525,7 +531,7 @@ class Builder
      */
     public function drop($table)
     {
-        $this->build(tap($this->createBlueprint($table), function ($blueprint) {
+        $this->build(tap($this->createBlueprint($table), function ($blueprint): void {
             $blueprint->drop();
         }));
     }
@@ -538,7 +544,7 @@ class Builder
      */
     public function dropIfExists($table)
     {
-        $this->build(tap($this->createBlueprint($table), function ($blueprint) {
+        $this->build(tap($this->createBlueprint($table), function ($blueprint): void {
             $blueprint->dropIfExists();
         }));
     }
@@ -552,7 +558,7 @@ class Builder
      */
     public function dropColumns($table, $columns)
     {
-        $this->table($table, function (Blueprint $blueprint) use ($columns) {
+        $this->table($table, function (Blueprint $blueprint) use ($columns): void {
             $blueprint->dropColumn($columns);
         });
     }
@@ -602,7 +608,7 @@ class Builder
      */
     public function rename($from, $to)
     {
-        $this->build(tap($this->createBlueprint($from), function ($blueprint) use ($to) {
+        $this->build(tap($this->createBlueprint($from), function ($blueprint) use ($to): void {
             $blueprint->rename($to);
         }));
     }

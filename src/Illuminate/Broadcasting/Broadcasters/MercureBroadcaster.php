@@ -18,6 +18,11 @@ use Symfony\Component\Mercure\HubRegistry;
 use Symfony\Component\Mercure\Jwt\Grant;
 use Symfony\Component\Mercure\Update;
 
+use function count;
+use function function_exists;
+use function is_string;
+use function sprintf;
+
 /**
  * @author Kévin Dunglas <kevin@dunglas.dev>
  */
@@ -86,7 +91,7 @@ class MercureBroadcaster extends Broadcaster
 
         if ($channelNames === [] ||
             count($channelNames) > 100 ||
-            ! array_all($channelNames, fn ($channelName) => is_string($channelName))) {
+            ! array_all($channelNames, fn ($channelName): bool => is_string($channelName))) {
             throw new AccessDeniedHttpException;
         }
 
@@ -322,7 +327,7 @@ class MercureBroadcaster extends Broadcaster
             'event' => $event,
             'payload' => $payload,
             'socket' => $socket,
-        ], fn ($value) => $value !== null), JSON_THROW_ON_ERROR);
+        ], fn ($value): bool => $value !== null), JSON_THROW_ON_ERROR);
     }
 
     /**

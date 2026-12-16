@@ -111,7 +111,7 @@ class FoundationFormRequestTest extends TestCase
     {
         $request = $this->createRequest(['no' => 'name'], FoundationTestFormRequestWithErrorBagAttribute::class);
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -123,7 +123,7 @@ class FoundationFormRequestTest extends TestCase
         $request = $this->createRequest(['unexpected' => 'value'], FoundationTestFormRequestInheritingAttributesStub::class, 'POST');
         $request->setRedirector($this->getRealRedirector());
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -139,7 +139,7 @@ class FoundationFormRequestTest extends TestCase
         $request = $this->createRequest(['unexpected' => 'value'], FoundationTestFormRequestOverridingParentAttributesStub::class, 'POST');
         $request->setRedirector($this->getRealRedirector(['child.route' => '/child']));
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -153,7 +153,7 @@ class FoundationFormRequestTest extends TestCase
         $request = $this->createRequest([], FoundationTestFormRequestOverridingParentAttributesWithPropertiesStub::class, 'POST');
         $request->setRedirector($this->getRealRedirector());
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -232,12 +232,12 @@ class FoundationFormRequestTest extends TestCase
         {
             public $value = 'value-from-request';
 
-            public function rules()
+            public function rules(): array
             {
                 return [];
             }
 
-            protected function failedValidation(Validator $validator)
+            protected function failedValidation(Validator $validator): never
             {
                 throw new class($validator) extends Exception
                 {
@@ -248,7 +248,7 @@ class FoundationFormRequestTest extends TestCase
                 };
             }
 
-            public function after(InjectedDependency $dep)
+            public function after(InjectedDependency $dep): array
             {
                 return [
                     new AfterValidationRule($dep->value),
@@ -314,7 +314,7 @@ class FoundationFormRequestTest extends TestCase
             'POST'
         );
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -344,7 +344,7 @@ class FoundationFormRequestTest extends TestCase
             'POST'
         );
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -361,7 +361,7 @@ class FoundationFormRequestTest extends TestCase
             'POST'
         );
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -396,7 +396,7 @@ class FoundationFormRequestTest extends TestCase
             'POST'
         );
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -441,7 +441,7 @@ class FoundationFormRequestTest extends TestCase
             'POST'
         );
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -456,7 +456,7 @@ class FoundationFormRequestTest extends TestCase
             'POST'
         );
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -471,7 +471,7 @@ class FoundationFormRequestTest extends TestCase
             'POST'
         );
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -516,7 +516,7 @@ class FoundationFormRequestTest extends TestCase
             'POST'
         );
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -532,11 +532,30 @@ class FoundationFormRequestTest extends TestCase
             'POST'
         );
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
         $this->assertTrue($exception->validator->errors()->has('user.role'));
+    }
+
+    public function testFailOnUnknownFieldsFlattensManyNestedArraysInLinearTime()
+    {
+        $request = $this->createRequest(
+            ['name' => 'Taylor', 'items' => array_fill(0, 100000, [1])],
+            FoundationTestFormRequestFailOnUnknownFieldsStub::class,
+            'POST'
+        );
+
+        $start = microtime(true);
+
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
+            $request->validateResolved();
+        });
+
+        $this->assertLessThan(5, microtime(true) - $start);
+        $this->assertTrue($exception->validator->errors()->has('items.0.0'));
+        $this->assertTrue($exception->validator->errors()->has('items.99999.0'));
     }
 
     public function testFailOnUnknownFieldsUsesPreparedInput()
@@ -560,7 +579,7 @@ class FoundationFormRequestTest extends TestCase
             'POST'
         );
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -575,7 +594,7 @@ class FoundationFormRequestTest extends TestCase
             'POST'
         );
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -586,7 +605,7 @@ class FoundationFormRequestTest extends TestCase
     {
         FormRequest::failOnUnknownFields();
 
-        $container = tap(new Container, function ($container) {
+        $container = tap(new Container, function ($container): void {
             $container->instance(
                 ValidationFactoryContract::class,
                 $this->createValidationFactory($container)
@@ -639,7 +658,7 @@ class FoundationFormRequestTest extends TestCase
             'POST'
         );
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -650,7 +669,7 @@ class FoundationFormRequestTest extends TestCase
     {
         FormRequest::failOnUnknownFields();
 
-        $container = tap(new Container, function ($container) {
+        $container = tap(new Container, function ($container): void {
             $container->instance(
                 ValidationFactoryContract::class,
                 $this->createValidationFactory($container)
@@ -747,7 +766,7 @@ class FoundationFormRequestTest extends TestCase
      */
     protected function createRequest($payload = [], $class = FoundationTestFormRequestStub::class, $method = 'GET')
     {
-        $container = tap(new Container, function ($container) {
+        $container = tap(new Container, function ($container): void {
             $container->instance(
                 ValidationFactoryContract::class,
                 $this->createValidationFactory($container)
@@ -842,7 +861,7 @@ class FoundationFormRequestTest extends TestCase
 
 class FoundationTestFormRequestStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['name' => 'required'];
     }
@@ -855,7 +874,7 @@ class FoundationTestFormRequestStub extends FormRequest
 
 class FoundationTestFormRequestNestedStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['nested.foo' => 'required', 'array.*' => 'integer'];
     }
@@ -868,7 +887,7 @@ class FoundationTestFormRequestNestedStub extends FormRequest
 
 class FoundationTestFormRequestNestedChildStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['nested.foo' => 'required'];
     }
@@ -881,7 +900,7 @@ class FoundationTestFormRequestNestedChildStub extends FormRequest
 
 class FoundationTestFormRequestNestedArrayStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['nested.*.bar' => 'required'];
     }
@@ -896,14 +915,14 @@ class FoundationTestFormRequestTwiceStub extends FormRequest
 {
     public static $count = 0;
 
-    public function rules()
+    public function rules(): array
     {
         return ['name' => 'required'];
     }
 
     public function withValidator(Validator $validator)
     {
-        $validator->after(function ($validator) {
+        $validator->after(function ($validator): void {
             self::$count++;
         });
     }
@@ -924,7 +943,7 @@ class FoundationTestFormRequestForbiddenStub extends FormRequest
 
 class FoundationTestFormRequestHooks extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['name' => 'required'];
     }
@@ -955,7 +974,7 @@ class FoundationTestFormRequestForbiddenWithResponseStub extends FormRequest
 
 class FoundationTestFormRequestPassesWithResponseStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return [];
     }
@@ -969,7 +988,7 @@ class FoundationTestFormRequestPassesWithResponseStub extends FormRequest
 #[ErrorBag('login')]
 class FoundationTestFormRequestWithErrorBagAttribute extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['name' => 'required'];
     }
@@ -986,7 +1005,7 @@ class FoundationTestFormRequestWithErrorBagAttribute extends FormRequest
 #[FailOnUnknownFields]
 abstract class FoundationTestFormRequestParentWithAttributesStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['name' => 'required', 'email' => 'required'];
     }
@@ -1081,7 +1100,7 @@ class FoundationTestFormRequestWithGetRules extends FormRequest
 #[FailOnUnknownFields]
 class FoundationTestFormRequestFailOnUnknownFieldsStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['name' => 'required'];
     }
@@ -1095,7 +1114,7 @@ class FoundationTestFormRequestFailOnUnknownFieldsStub extends FormRequest
 #[FailOnUnknownFields(false)]
 class FoundationTestFormRequestSkipUnknownFieldsFailureStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['name' => 'required'];
     }
@@ -1109,7 +1128,7 @@ class FoundationTestFormRequestSkipUnknownFieldsFailureStub extends FormRequest
 #[FailOnUnknownFields]
 class FoundationTestFormRequestFailOnUnknownFieldsWithWildcardStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['items.*.id' => 'required'];
     }
@@ -1123,7 +1142,7 @@ class FoundationTestFormRequestFailOnUnknownFieldsWithWildcardStub extends FormR
 #[FailOnUnknownFields]
 class FoundationTestFormRequestFailOnUnknownFieldsSingleSegmentWildcardStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['items.*' => 'array'];
     }
@@ -1137,7 +1156,7 @@ class FoundationTestFormRequestFailOnUnknownFieldsSingleSegmentWildcardStub exte
 #[FailOnUnknownFields]
 class FoundationTestFormRequestFailOnUnknownFieldsLiteralDotStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['profile.name' => 'sometimes|integer'];
     }
@@ -1151,7 +1170,7 @@ class FoundationTestFormRequestFailOnUnknownFieldsLiteralDotStub extends FormReq
 #[FailOnUnknownFields]
 class FoundationTestFormRequestFailOnUnknownFieldsEscapedDotStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['profile\.name' => 'sometimes|string'];
     }
@@ -1165,7 +1184,7 @@ class FoundationTestFormRequestFailOnUnknownFieldsEscapedDotStub extends FormReq
 #[FailOnUnknownFields]
 class FoundationTestFormRequestFailOnUnknownFieldsSometimesWildcardStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['items.*.id' => 'sometimes|integer'];
     }
@@ -1179,7 +1198,7 @@ class FoundationTestFormRequestFailOnUnknownFieldsSometimesWildcardStub extends 
 #[FailOnUnknownFields]
 class FoundationTestFormRequestFailOnUnknownFieldsSometimesSingleSegmentWildcardStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['items.*' => 'sometimes|integer'];
     }
@@ -1193,7 +1212,7 @@ class FoundationTestFormRequestFailOnUnknownFieldsSometimesSingleSegmentWildcard
 #[FailOnUnknownFields]
 class FoundationTestFormRequestFailOnUnknownFieldsNestedStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['user.name' => 'required'];
     }
@@ -1207,7 +1226,7 @@ class FoundationTestFormRequestFailOnUnknownFieldsNestedStub extends FormRequest
 #[FailOnUnknownFields]
 class FoundationTestFormRequestFailOnUnknownFieldsPrepareForValidationStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['name' => 'required'];
     }
@@ -1226,12 +1245,12 @@ class FoundationTestFormRequestFailOnUnknownFieldsPrepareForValidationStub exten
 #[FailOnUnknownFields]
 class FoundationTestFormRequestFailOnUnknownFieldsValidationDataOverrideStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['name' => 'required'];
     }
 
-    public function validationData()
+    public function validationData(): array
     {
         return ['name' => $this->input('name')];
     }
@@ -1246,7 +1265,7 @@ class FoundationTestFormRequestFailOnUnknownFieldsValidationDataOverrideStub ext
 #[FailOnUnknownFields]
 class FoundationTestFormRequestFailOnUnknownFieldsStopOnFirstFailureStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['name' => 'required'];
     }
@@ -1259,7 +1278,7 @@ class FoundationTestFormRequestFailOnUnknownFieldsStopOnFirstFailureStub extends
 
 class FoundationTestFormRequestConfirmedFieldStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['password' => 'required|confirmed'];
     }
@@ -1272,7 +1291,7 @@ class FoundationTestFormRequestConfirmedFieldStub extends FormRequest
 
 class FoundationTestFormRequestUnconfirmedFieldStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['password' => 'required'];
     }

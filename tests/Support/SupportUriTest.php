@@ -16,7 +16,7 @@ class SupportUriTest extends TestCase
 
     public function test_can_build_special_urls()
     {
-        Uri::setUrlGeneratorResolver(fn () => new CustomUrlGeneratorResolver);
+        Uri::setUrlGeneratorResolver(fn (): CustomUrlGeneratorResolver => new CustomUrlGeneratorResolver);
 
         $this->assertSame('https://laravel.com/to', Uri::to('')->value());
         $this->assertSame('https://laravel.com/route', Uri::route('')->value());
@@ -650,7 +650,7 @@ class CustomUrlGeneratorResolver implements UrlGenerator
         return 'App\\Http\\Controllers';
     }
 
-    public function setRootControllerNamespace($rootNamespace)
+    public function setRootControllerNamespace($rootNamespace): static
     {
         return $this;
     }

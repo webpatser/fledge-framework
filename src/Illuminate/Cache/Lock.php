@@ -10,6 +10,8 @@ use Illuminate\Support\InteractsWithTime;
 use Illuminate\Support\Str;
 use RuntimeException;
 
+use function is_callable;
+
 abstract class Lock implements LockContract
 {
     use InteractsWithTime;

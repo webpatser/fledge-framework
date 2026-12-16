@@ -12,6 +12,15 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use RuntimeException;
 
+use function count;
+use function gettype;
+use function in_array;
+use function is_array;
+use function is_null;
+use function is_resource;
+use function is_string;
+use function strlen;
+
 class Grammar extends BaseGrammar
 {
     use CompilesJsonPaths;
@@ -255,7 +264,7 @@ class Grammar extends BaseGrammar
     protected function compileWheresToArray($query)
     {
         return (new Collection($query->wheres))
-            ->map(fn ($where) => $where['boolean'].' '.$this->{"where{$where['type']}"}($query, $where))
+            ->map(fn ($where): string => $where['boolean'].' '.$this->{"where{$where['type']}"}($query, $where))
             ->all();
     }
 
@@ -860,7 +869,7 @@ class Grammar extends BaseGrammar
      */
     protected function compileHavings(Builder $query)
     {
-        return 'having '.$this->removeLeadingBoolean((new Collection($query->havings))->map(function ($having) {
+        return 'having '.$this->removeLeadingBoolean((new Collection($query->havings))->map(function ($having): string {
             return $having['boolean'].' '.$this->compileHaving($having);
         })->implode(' '));
     }
@@ -1245,7 +1254,7 @@ class Grammar extends BaseGrammar
         // to the query. Each insert should have the exact same number of parameter
         // bindings so we will loop through the record and parameterize them all.
         $parameters = (new Collection($values))
-            ->map(fn ($record) => '('.$this->parameterize($record).')')
+            ->map(fn ($record): string => '('.$this->parameterize($record).')')
             ->implode(', ');
 
         return "insert into $table ($columns) values $parameters";
@@ -1343,7 +1352,7 @@ class Grammar extends BaseGrammar
     protected function compileUpdateColumns(Builder $query, array $values)
     {
         return (new Collection($values))
-            ->map(fn ($value, $key) => $this->wrap($key).' = '.$this->parameter($value))
+            ->map(fn ($value, $key): string => $this->wrap($key).' = '.$this->parameter($value))
             ->implode(', ');
     }
 
@@ -1566,7 +1575,7 @@ class Grammar extends BaseGrammar
      */
     protected function concatenate($segments)
     {
-        return implode(' ', array_filter($segments, function ($value) {
+        return implode(' ', array_filter($segments, function ($value): bool {
             return (string) $value !== '';
         }));
     }

@@ -34,6 +34,11 @@ use Illuminate\Queue\Events\WorkerStopping;
 use Illuminate\Support\Carbon;
 use Throwable;
 
+use function call_user_func;
+use function extension_loaded;
+use function ini_get;
+use function is_null;
+
 class Worker
 {
     use DetectsLostConnections;
@@ -374,7 +379,7 @@ class Worker
      */
     protected function registerTimeoutHandler($connectionName, $queue, $job, WorkerOptions $options)
     {
-        $timeoutHandler = function () use ($job, $options, $connectionName, $queue) {
+        $timeoutHandler = function () use ($job, $options, $connectionName, $queue): void {
             if ($job) {
                 try {
                     $this->notifyJobOfSignal(SIGALRM);
@@ -1067,7 +1072,7 @@ class Worker
             $this->signalsHandledInJob = [];
 
             foreach ([SIGQUIT, SIGTERM, SIGINT] as $signal) {
-                $this->signalWatchers[] = Loop::onSignal($signal, function () use ($signal, $connectionName, $queue, $options) {
+                $this->signalWatchers[] = Loop::onSignal($signal, function () use ($signal, $connectionName, $queue, $options): void {
                     $this->shouldQuit = true;
 
                     // Already handled mid-job by the chained pcntl handler.
@@ -1083,12 +1088,12 @@ class Worker
                 });
             }
 
-            $this->signalWatchers[] = Loop::onSignal(SIGUSR2, function () use ($connectionName, $queue, $options) {
+            $this->signalWatchers[] = Loop::onSignal(SIGUSR2, function () use ($connectionName, $queue, $options): void {
                 $this->paused = true;
 
                 $this->events->dispatch(new WorkerPausing($connectionName, $queue, $options));
             });
-            $this->signalWatchers[] = Loop::onSignal(SIGCONT, function () use ($connectionName, $queue, $options) {
+            $this->signalWatchers[] = Loop::onSignal(SIGCONT, function () use ($connectionName, $queue, $options): void {
                 $this->paused = false;
 
                 $this->events->dispatch(new WorkerResuming($connectionName, $queue, $options));
@@ -1104,7 +1109,7 @@ class Worker
             pcntl_async_signals(true);
 
             foreach ([SIGQUIT, SIGTERM, SIGINT] as $signal) {
-                pcntl_signal($signal, function (int $signal) use ($connectionName, $queue, $options) {
+                pcntl_signal($signal, function (int $signal) use ($connectionName, $queue, $options): void {
                     $this->shouldQuit = true;
 
                     $this->events->dispatch(new WorkerInterrupted($signal, $connectionName, $queue, $options));
@@ -1113,13 +1118,13 @@ class Worker
                 });
             }
 
-            pcntl_signal(SIGUSR2, function () use ($connectionName, $queue, $options) {
+            pcntl_signal(SIGUSR2, function () use ($connectionName, $queue, $options): void {
                 $this->paused = true;
 
                 $this->events->dispatch(new WorkerPausing($connectionName, $queue, $options));
             });
 
-            pcntl_signal(SIGCONT, function () use ($connectionName, $queue, $options) {
+            pcntl_signal(SIGCONT, function () use ($connectionName, $queue, $options): void {
                 $this->paused = false;
 
                 $this->events->dispatch(new WorkerResuming($connectionName, $queue, $options));

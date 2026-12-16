@@ -18,6 +18,12 @@ use Symfony\Component\HttpFoundation\InputBag;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 
+use function call_user_func;
+use function count;
+use function in_array;
+use function is_array;
+use function is_null;
+
 /**
  * @method array validate(array $rules, ...$params)
  * @method array validateWithBag(string $errorBag, array $rules, ...$params)
@@ -220,7 +226,7 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
     {
         $segments = explode('/', $this->decodedPath());
 
-        return array_values(array_filter($segments, function ($value) {
+        return array_values(array_filter($segments, function ($value): bool {
             return $value !== '';
         }));
     }
@@ -386,7 +392,7 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
      */
     public function merge(array $input)
     {
-        return tap($this, function (Request $request) use ($input) {
+        return tap($this, function (Request $request) use ($input): void {
             $request->getInputSource()
                 ->replace((new Collection($input))->reduce(
                     function ($requestInput, $value, $key) {
@@ -724,7 +730,7 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
      */
     public function getUserResolver()
     {
-        return $this->userResolver ?: function () {
+        return $this->userResolver ?: function (): void {
             //
         };
     }
@@ -748,7 +754,7 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
      */
     public function getRouteResolver()
     {
-        return $this->routeResolver ?: function () {
+        return $this->routeResolver ?: function (): void {
             //
         };
     }

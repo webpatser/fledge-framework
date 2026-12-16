@@ -10,6 +10,8 @@ use Illuminate\Support\Str;
 use ReflectionClass;
 use Symfony\Component\Console\Attribute\AsCommand;
 
+use function sprintf;
+
 #[AsCommand(name: 'queue:clear')]
 class ClearCommand extends Command
 {

@@ -266,17 +266,17 @@ That is why the canonical install line targets `webpatser/fledge-framework` dire
 
 ### Constraint compatibility
 
-All standard Composer constraint patterns resolve to the latest Fledge tag (`v13.46.0.3` as of 2026-12-15):
+All standard Composer constraint patterns resolve to the latest Fledge tag (`v13.47.0.1` as of 2026-12-16):
 
 | Constraint | Resolves to | Notes |
 |------------|------------|-------|
-| `^13.3` | v13.46.0.3 | Recommended, accepts any 13.x release |
-| `^13.46` | v13.46.0.3 | Pins to current minor |
-| `~13.46.0` | v13.46.0.3 | Pins to 13.46.x patches and Fledge revisions |
-| `13.46.*` | v13.46.0.3 | Wildcard, identical resolution |
-| `^13.46.0.3` | v13.46.0.3 | Pin to a specific Fledge revision |
-| `~13.46.0.3` | v13.46.0.3 | Same, accepts higher Fledge patches |
-| `>=13.0` | v13.46.0.3 | Open-ended |
+| `^13.3` | v13.47.0.1 | Recommended, accepts any 13.x release |
+| `^13.47` | v13.47.0.1 | Pins to current minor |
+| `~13.47.0` | v13.47.0.1 | Pins to 13.47.x patches and Fledge revisions |
+| `13.47.*` | v13.47.0.1 | Wildcard, identical resolution |
+| `^13.47.0.1` | v13.47.0.1 | Pin to a specific Fledge revision |
+| `~13.47.0.1` | v13.47.0.1 | Same, accepts higher Fledge patches |
+| `>=13.0` | v13.47.0.1 | Open-ended |
 | `dev-fledge-13` | (does not resolve cleanly) | Dev branches need a `branch-alias` to satisfy `^13.0` constraints from other Laravel packages |
 
 Use `^13.7` in production. The 4-segment `v13.X.Y.N` versioning is fully Composer-compatible: the resolver treats the fourth segment as a regular patch component.

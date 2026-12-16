@@ -4,6 +4,15 @@ namespace Illuminate\JsonSchema;
 
 use InvalidArgumentException;
 
+use function array_key_exists;
+use function count;
+use function in_array;
+use function is_array;
+use function is_bool;
+use function is_float;
+use function is_int;
+use function is_string;
+
 class Deserializer
 {
     /**
@@ -355,7 +364,7 @@ class Deserializer
 
             $names = array_values(array_unique(array_map(strval(...), array_filter(
                 $type,
-                static fn ($value) => $value !== 'null',
+                static fn ($value): bool => $value !== 'null',
             ))));
 
             if (count($names) > 1) {

@@ -10,6 +10,8 @@ use Predis\Connection\ConnectionException;
 use Predis\Connection\Resource\Exception\StreamInitException;
 use Predis\TimeoutException;
 
+use function in_array;
+
 /**
  * @mixin \Predis\Client
  */
@@ -124,7 +126,7 @@ class PredisConnection extends Connection implements ConnectionContract
      */
     public function idempotentPipeline(callable $callback, bool $atomic = false)
     {
-        $pipeline = function ($pipeline) use ($callback, $atomic) {
+        $pipeline = function ($pipeline) use ($callback, $atomic): void {
             if ($atomic) {
                 $pipeline->multi();
             }

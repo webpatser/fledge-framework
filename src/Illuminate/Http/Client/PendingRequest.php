@@ -36,6 +36,20 @@ use Psr\Http\Message\StreamInterface;
 use Symfony\Component\VarDumper\VarDumper;
 use Throwable;
 
+use function array_key_exists;
+use function call_user_func;
+use function count;
+use function defined;
+use function func_get_args;
+use function func_num_args;
+use function is_array;
+use function is_callable;
+use function is_float;
+use function is_null;
+use function is_resource;
+use function is_scalar;
+use function is_string;
+
 /**
  * @template TAsync of bool = false
  */
@@ -88,7 +102,7 @@ class PendingRequest
     /**
      * The raw body for the request.
      *
-     * @var \Psr\Http\Message\StreamInterface|string
+     * @var \Psr\Http\Message\StreamInterface|string|null
      */
     protected $pendingBody;
 
@@ -279,7 +293,7 @@ class PendingRequest
             'timeout' => 30,
         ];
 
-        $this->beforeSendingCallbacks = new Collection([static function (Request $request, array $options, PendingRequest $pendingRequest) {
+        $this->beforeSendingCallbacks = new Collection([static function (Request $request, array $options, PendingRequest $pendingRequest): void {
             $pendingRequest->request = $request;
             $pendingRequest->cookies = $options['cookies'];
 
@@ -878,7 +892,7 @@ class PendingRequest
     {
         return $this->throwIf(
             is_callable($condition)
-                ? fn ($response) => ! $condition($response)
+                ? fn ($response): bool => ! $condition($response)
                 : ! $condition
         );
     }
@@ -892,7 +906,7 @@ class PendingRequest
     {
         $values = func_get_args();
 
-        return $this->beforeSending(function (Request $request, array $options) use ($values) {
+        return $this->beforeSending(function (Request $request, array $options) use ($values): void {
             foreach (array_merge($values, [$request, $options]) as $value) {
                 VarDumper::dump($value);
             }
@@ -908,7 +922,7 @@ class PendingRequest
     {
         $values = func_get_args();
 
-        return $this->beforeSending(function (Request $request, array $options) use ($values) {
+        return $this->beforeSending(function (Request $request, array $options) use ($values): never {
             foreach (array_merge($values, [$request, $options]) as $value) {
                 VarDumper::dump($value);
             }
@@ -1050,7 +1064,7 @@ class PendingRequest
         $requests = tap(new Pool($this->factory), $callback)->getRequests();
 
         if ($concurrency === null) {
-            (new Collection($requests))->each(static function ($item) {
+            (new Collection($requests))->each(static function ($item): void {
                 if ($item instanceof static) {
                     $item = $item->getPromise();
                 }
@@ -1077,10 +1091,10 @@ class PendingRequest
         };
 
         (new EachPromise($promiseGenerator(), [
-            'fulfilled' => function ($result, $key) use (&$results) {
+            'fulfilled' => function ($result, $key) use (&$results): void {
                 $results[$key] = $result;
             },
-            'rejected' => function ($reason, $key) use (&$results) {
+            'rejected' => function ($reason, $key) use (&$results): void {
                 $results[$key] = $reason;
             },
             'concurrency' => $concurrency,
@@ -1129,6 +1143,7 @@ class PendingRequest
             );
         }
 
+        /** @var bool|null $shouldRetry */
         $shouldRetry = null;
 
         return retry($this->tries ?? 1, function ($attempt) use ($method, $url, $options, &$shouldRetry) {
@@ -1137,7 +1152,7 @@ class PendingRequest
             }
 
             try {
-                return tap($this->newResponse($this->sendRequest($method, $url, $options)), function (&$response) use ($attempt, &$shouldRetry) {
+                return tap($this->newResponse($this->sendRequest($method, $url, $options)), function (&$response) use ($attempt, &$shouldRetry): void {
                     $this->populateResponse($response);
 
                     $this->dispatchResponseReceivedEvent($response);
@@ -1183,7 +1198,7 @@ class PendingRequest
                 throw $e;
             }
         }, $this->retryDelay ?? 100, function ($exception) use (&$shouldRetry) {
-            $result = $shouldRetry !== null ? $shouldRetry : ($this->retryWhenCallback ? call_user_func($this->retryWhenCallback, $exception, $this, $this->request?->toPsrRequest()->getMethod()) : true);
+            $result = $shouldRetry ?? ($this->retryWhenCallback ? call_user_func($this->retryWhenCallback, $exception, $this, $this->request?->toPsrRequest()->getMethod()) : true);
 
             $shouldRetry = null;
 
@@ -1437,7 +1452,7 @@ class PendingRequest
 
         $laravelData = $this->parseRequestData($method, $url, $options);
 
-        $onStats = function ($transferStats) {
+        $onStats = function ($transferStats): void {
             if (($callback = ($this->options['on_stats'] ?? false)) instanceof Closure) {
                 $transferStats = $callback($transferStats) ?: $transferStats;
             }
@@ -1782,8 +1797,8 @@ class PendingRequest
      */
     public function pushHandlers($handlerStack)
     {
-        return tap($handlerStack, function ($stack) {
-            $this->middleware->each(function ($middleware) use ($stack) {
+        return tap($handlerStack, function ($stack): void {
+            $this->middleware->each(function ($middleware) use ($stack): void {
                 $stack->push($middleware);
             });
 
@@ -1883,7 +1898,7 @@ class PendingRequest
      */
     protected function sinkStubHandler($sink)
     {
-        return function ($response) use ($sink) {
+        return function ($response) use ($sink): void {
             $body = $response->getBody()->getContents();
 
             if (is_string($sink)) {
@@ -1905,8 +1920,8 @@ class PendingRequest
      */
     public function runBeforeSendingCallbacks($request, array $options)
     {
-        return tap($request, function (&$request) use ($options) {
-            $this->beforeSendingCallbacks->each(function ($callback) use (&$request, $options) {
+        return tap($request, function (&$request) use ($options): void {
+            $this->beforeSendingCallbacks->each(function ($callback) use (&$request, $options): void {
                 $callbackResult = call_user_func(
                     $callback,
                     (new Request($request))
@@ -1947,7 +1962,7 @@ class PendingRequest
      */
     protected function newResponse($response)
     {
-        return tap(new Response($response), function (Response $laravelResponse) {
+        return tap(new Response($response), function (Response $laravelResponse): void {
             if ($this->truncateExceptionsAt === null) {
                 return;
             }

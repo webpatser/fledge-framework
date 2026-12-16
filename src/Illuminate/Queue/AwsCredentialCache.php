@@ -10,6 +10,8 @@ use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Contracts\Cache\LockProvider;
 use Throwable;
 
+use function is_null;
+
 class AwsCredentialCache
 {
     /**
@@ -147,7 +149,7 @@ class AwsCredentialCache
 
                 return $credentials;
             },
-            function ($reason) use ($lock) {
+            function ($reason) use ($lock): RejectedPromise {
                 $this->release($lock);
 
                 return new RejectedPromise($reason);

@@ -19,6 +19,10 @@ use JsonSerializable;
 use Stringable;
 use Traversable;
 
+use function is_bool;
+use function is_null;
+use function is_string;
+
 class ComponentAttributeBag implements Arrayable, ArrayAccess, IteratorAggregate, JsonSerializable, Htmlable, Stringable
 {
     use Conditionable, InteractsWithData, Macroable;
@@ -162,7 +166,7 @@ class ComponentAttributeBag implements Arrayable, ArrayAccess, IteratorAggregate
      */
     public function whereDoesntStartWith($needles)
     {
-        return $this->filter(function ($value, $key) use ($needles) {
+        return $this->filter(function ($value, $key) use ($needles): bool {
             return ! Str::startsWith($key, $needles);
         });
     }
@@ -245,14 +249,14 @@ class ComponentAttributeBag implements Arrayable, ArrayAccess, IteratorAggregate
         }, $attributeDefaults);
 
         [$appendableAttributes, $nonAppendableAttributes] = (new Collection($this->attributes))
-            ->partition(function ($value, $key) use ($attributeDefaults) {
+            ->partition(function ($value, $key) use ($attributeDefaults): bool {
                 return $key === 'class' || $key === 'style' || (
                     isset($attributeDefaults[$key]) &&
                     $attributeDefaults[$key] instanceof AppendableAttributeValue
                 );
             });
 
-        $attributes = $appendableAttributes->mapWithKeys(function ($value, $key) use ($attributeDefaults, $escape) {
+        $attributes = $appendableAttributes->mapWithKeys(function ($value, $key) use ($attributeDefaults, $escape): array {
             $defaultsValue = isset($attributeDefaults[$key]) && $attributeDefaults[$key] instanceof AppendableAttributeValue
                 ? $this->resolveAppendableAttributeDefault($attributeDefaults, $key, $escape)
                 : ($attributeDefaults[$key] ?? '');

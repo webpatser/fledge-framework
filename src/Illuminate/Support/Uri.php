@@ -17,6 +17,12 @@ use SensitiveParameter;
 use Stringable;
 use Uri\Rfc3986\Uri as NativeUri;
 
+use function call_user_func;
+use function function_exists;
+use function is_array;
+use function is_null;
+use function strlen;
+
 class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
 {
     use Conditionable, Dumpable, Macroable, Tappable;
@@ -50,7 +56,7 @@ class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
 
         return preg_replace_callback(
             '/^((?:https?|wss?|ftp):)([\/\\\\]+)([^\/\\\\?#]*)(\\\\?)/i',
-            fn ($matches) => $matches[1]
+            fn ($matches): string => $matches[1]
                 .(str_contains($matches[2], '\\') ? '//' : $matches[2])
                 .$matches[3]
                 .($matches[4] === '' ? '' : '/'),

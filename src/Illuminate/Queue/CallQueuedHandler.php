@@ -24,6 +24,9 @@ use Illuminate\Pipeline\Pipeline;
 use Illuminate\Queue\Events\JobDebounced;
 use RuntimeException;
 
+use function is_null;
+use function is_string;
+
 class CallQueuedHandler
 {
     /**
@@ -133,7 +136,7 @@ class CallQueuedHandler
 
         return (new Pipeline($this->container))->send($command)
             ->through(array_merge(method_exists($command, 'middleware') ? $command->middleware() : [], $command->middleware ?? []))
-            ->finally(function ($command) use (&$lockReleased) {
+            ->finally(function ($command) use (&$lockReleased): void {
                 if (! $lockReleased && $this->commandShouldBeUniqueUntilProcessing($command) && ! $command->job->isReleased() && $this->uniqueJobLockShouldBeReleased($command->job, $command)) {
                     $this->ensureUniqueJobLockIsReleased($command);
                 }
