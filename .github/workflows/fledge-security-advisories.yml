@@ -1,0 +1,43 @@
+name: fledge security advisories
+
+# Scheduled workflows only run from the default branch (fledge-13).
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    if: github.repository == 'webpatser/fledge-framework'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+
+    name: Latest Releases
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP project
+        uses: ./.github/actions/setup-php-project
+
+      # Exit code 2 means the check could not be completed, so only that one is retried.
+      - name: Check the latest releases
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            code=0
+            vendor/bin/testbench fledge:audit --framework-version=latest --fiber-version=latest || code=$?
+
+            if [ "$code" -ne 2 ] || [ "$attempt" -eq 3 ]; then
+              exit "$code"
+            fi
+
+            echo "Attempt $attempt could not be completed, trying again in 5 minutes."
+            sleep 300
+          done

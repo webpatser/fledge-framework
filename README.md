@@ -217,7 +217,7 @@ PHP's native URI parser is strictly RFC 3986 compliant, stricter than `league/ur
 
 - Internationalized domain names like `bébé.be`
 - Unicode in paths like `/日本語/page`
-- Unencoded brackets in query strings like `?filter[status]=active`
+- Characters outside the RFC 3986 set in paths, queries and fragments, such as `{ } | " < > ^`, backtick, space, brackets (`?filter[status]=active`) and a lone `%`
 
 [An attempt to add native URI support to Laravel](https://github.com/laravel/framework/pull/58132) stalled because of this strictness gap.
 
@@ -228,6 +228,9 @@ Fledge solves it with a normalization layer (`Uri::normalizeForRfc3986()`) that 
 | `https://bébé.be` | `https://xn--bb-bjab.be` (punycode) |
 | `https://example.com/日本語` | `https://example.com/%E6%97%A5...` (percent-encoded) |
 | `?filter[status]=active` | `?filter%5Bstatus%5D=active` (encoded brackets) |
+| `/a b/{id}\|x` | `/a%20b/%7Bid%7D%7Cx` (percent-encoded) |
+
+Control characters are still rejected.
 
 This makes Fledge a true drop-in replacement: your existing URLs keep working.
 
@@ -266,17 +269,17 @@ That is why the canonical install line targets `webpatser/fledge-framework` dire
 
 ### Constraint compatibility
 
-All standard Composer constraint patterns resolve to the latest Fledge tag (`v13.47.0.2` as of 2026-12-16):
+All standard Composer constraint patterns resolve to the latest Fledge tag (`v13.47.0.3` as of 2026-12-16):
 
 | Constraint | Resolves to | Notes |
 |------------|------------|-------|
-| `^13.3` | v13.47.0.2 | Recommended, accepts any 13.x release |
-| `^13.47` | v13.47.0.2 | Pins to current minor |
-| `~13.47.0` | v13.47.0.2 | Pins to 13.47.x patches and Fledge revisions |
-| `13.47.*` | v13.47.0.2 | Wildcard, identical resolution |
-| `^13.47.0.2` | v13.47.0.2 | Pin to a specific Fledge revision |
-| `~13.47.0.2` | v13.47.0.2 | Same, accepts higher Fledge patches |
-| `>=13.0` | v13.47.0.2 | Open-ended |
+| `^13.3` | v13.47.0.3 | Recommended, accepts any 13.x release |
+| `^13.47` | v13.47.0.3 | Pins to current minor |
+| `~13.47.0` | v13.47.0.3 | Pins to 13.47.x patches and Fledge revisions |
+| `13.47.*` | v13.47.0.3 | Wildcard, identical resolution |
+| `^13.47.0.3` | v13.47.0.3 | Pin to a specific Fledge revision |
+| `~13.47.0.3` | v13.47.0.3 | Same, accepts higher Fledge patches |
+| `>=13.0` | v13.47.0.3 | Open-ended |
 | `dev-fledge-13` | (does not resolve cleanly) | Dev branches need a `branch-alias` to satisfy `^13.0` constraints from other Laravel packages |
 
 Use `^13.7` in production. The 4-segment `v13.X.Y.N` versioning is fully Composer-compatible: the resolver treats the fourth segment as a regular patch component.
@@ -309,6 +312,43 @@ php artisan serve
 ```
 
 (Once the skeleton is published to Packagist, `composer create-project webpatser/fledge my-app` will replace the clone step. Watch [the skeleton repo](https://github.com/webpatser/fledge) for status.)
+
+## Security advisories
+
+`composer audit` is not enough on Fledge. Advisories are filed under `laravel/framework`, `illuminate/*` and `amphp/*`, while your lock file lists `webpatser/fledge-framework` and `webpatser/fledge-fiber`, so Composer reports nothing for that code. Keep `composer audit` for your other dependencies and run this next to it:
+
+```bash
+php artisan fledge:audit
+php artisan fledge:audit --format=json
+php artisan fledge:audit --ignore=CVE-2026-12345    # advisory ID, CVE or GHSA ID, repeatable
+```
+
+The framework is checked as the Laravel version it is based on (13.47.0.3 is Laravel 13.47.0). `fledge-fiber` has its own version numbers, so it is checked against a register, `security-advisories.json` in its repository, that records for every upstream advisory whether and since when it is fixed. An advisory that is not in the register yet counts as a finding. The command reads the current register from GitHub and falls back to the bundled copy with a warning. It sends public package names only, nothing about your project.
+
+| Exit code | Meaning |
+|-----------|---------|
+| `0` | No known vulnerabilities |
+| `1` | Vulnerabilities found |
+| `2` | The check could not be completed (network, a malformed or incomplete answer, or an install that is not a tagged release and cannot be compared) |
+
+If there are findings and a part of the check failed as well, the exit code is `1` and the output shows both. On a dev branch or path repository the framework is checked by its `Application::VERSION`, with a warning. `--framework-version` and `--fiber-version` check a given release, or `latest`, instead of the installed one.
+
+The requests do not use the global middleware and options of your `Http` facade. Behind a proxy, set the standard `HTTPS_PROXY` environment variable.
+
+In the CI of a site (GitLab example). These are two jobs, so a finding in one does not keep the other from running:
+
+```yaml
+composer-audit:
+  script:
+    - composer audit --locked
+
+fledge-audit:
+  script:
+    - composer install --no-dev --no-interaction --prefer-dist
+    - php artisan fledge:audit
+```
+
+A scheduled pipeline is the best place for it, because new advisories appear without a change in your code.
 
 ## Compatibility
 

@@ -2,6 +2,19 @@
 
 All Fledge-specific changes on top of Laravel upstream. For Laravel's own changelog, see [CHANGELOG.md](CHANGELOG.md).
 
+## v13.47.0.3 - 2026-12-16
+
+### Security
+- `Support\Uri` no longer turns a path such as `/..//example.com` into the protocol-relative URL `//example.com`, which allowed an open redirect when an application redirected to a user-supplied path passed through `Uri`. All earlier Fledge releases are affected; Laravel is not. Web URIs without a host are now rejected, as in Laravel.
+- `Uri::query()` follows `parse_str()` for conflicting, unbalanced and deeply nested keys. Crafted query strings could cause an exception or excessive memory use.
+- `Uri::withUser()` percent-encodes reserved characters in the user and password again.
+- `Uri` percent-encodes characters such as `{`, `|`, a space or a lone `%` in paths, queries and fragments again, as Laravel does. A request path containing them caused an exception in `request()->uri()`.
+
+### Added
+- `php artisan fledge:audit` checks the installed `fledge-framework` and `fledge-fiber` against the security advisories of `laravel/framework`, `illuminate/*` and `amphp/*`. `composer audit` cannot see these, because it only looks up the Fledge package names. Options: `--format=json`, `--ignore` (advisory ID, CVE or GHSA ID), `--framework-version` and `--fiber-version`. Exit codes: 0 clean, 1 vulnerabilities found, 2 the check could not be completed.
+- `security-advisories.json`: the register with exceptions to the Laravel version mapping, empty for now. `fledge-fiber` has its own register in the same format.
+- A daily workflow that runs the command against the latest releases of both packages.
+
 ## v13.47.0.2 - 2026-12-16
 
 ### Changed

@@ -8,6 +8,8 @@ parameters:
         - src/Illuminate/Cache/Concerns/SuspendsFibers.php
         - src/Illuminate/Concurrency/FiberDriver.php
         - src/Illuminate/Contracts/Http/ConcurrentMiddleware.php
+        - src/Illuminate/Foundation/Console/Audit
+        - src/Illuminate/Foundation/Console/AuditCommand.php
         - src/Illuminate/Foundation/Console/Bench
         - src/Illuminate/Foundation/Console/BenchCommand.php
         - src/Illuminate/Http/Client/PersistentCurlShareManager.php
