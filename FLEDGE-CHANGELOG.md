@@ -288,6 +288,9 @@ All Fledge-specific changes on top of Laravel upstream. For Laravel's own change
 - Optimizations: deferred to v13.39.0.2.
 - Tests: 16451 tests, 15878 passed, 573 skipped, 0 failures; phpstan src, types and fledge configs clean.
 
+### Behaviour changes
+- `BelongsToMany::forceCreate()` (laravel/framework#62136, first released in Laravel 13.39) now also attaches the pivot row; before, it only inserted the related row. Code that also calls `attach()` now links twice: remove that call, or use `forceCreate()` on the related model when no link is wanted. The attach fails when the pivot table has a required column without a default; pass its value through `$joining`.
+
 ## v13.38.0.4 - 2026-10-27
 
 ### Added
