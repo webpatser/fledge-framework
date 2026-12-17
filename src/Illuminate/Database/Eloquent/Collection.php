@@ -862,7 +862,7 @@ class Collection extends BaseCollection implements QueueableCollection
      */
     public function withRelationshipAutoloading()
     {
-        $callback = fn ($tuples) => $this->loadMissingRelationshipChain($tuples);
+        $callback = $this->loadMissingRelationshipChain(?);
 
         foreach ($this as $model) {
             if (! $model->hasRelationAutoloadCallback()) {
@@ -1007,7 +1007,7 @@ class Collection extends BaseCollection implements QueueableCollection
             return;
         }
 
-        $callback = fn ($tuples) => $this->loadMissingRelationshipChain($tuples);
+        $callback = $this->loadMissingRelationshipChain(?);
 
         foreach ($this->items as $model) {
             if ($model instanceof Model) {

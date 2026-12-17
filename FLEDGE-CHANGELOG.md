@@ -2,6 +2,18 @@
 
 All Fledge-specific changes on top of Laravel upstream. For Laravel's own changelog, see [CHANGELOG.md](CHANGELOG.md).
 
+## v13.48.0.2 - 2026-12-17
+
+### Changed
+- PHP 8.6 optimizations on code that arrived with v13.48.0. No behavior change.
+- `Database/Eloquent/Collection::withRelationshipAutoloading()` and `__wakeup()`: the partial `$this->loadMissingRelationshipChain(?)` replaces an arrow-function forwarder.
+
+## v13.48.0.1 - 2026-12-17
+
+### Changed
+- Sync with Laravel v13.48.0.
+- Notable upstream changes: `Eloquent\Collection::__wakeup()` restores automatic relation eager loading after unserialize (#62970); `RouteCacheCommand::buildRouteCacheFile(RouteCollection)` is restored (#62967); `CompiledRouteCollection` returns 404 instead of a HEAD-only 405 (#62980); the `missing_unless` and `present_unless` messages use `replaceWhileKeepingCase` (#62971); native types on private methods, closures and tests (#62874), including `array` parameters on `failsMinRatioCheck` and `failsMaxRatioCheck` and `: void` in `InteractsWithQueue`.
+
 ## v13.47.0.3 - 2026-12-16
 
 ### Security
