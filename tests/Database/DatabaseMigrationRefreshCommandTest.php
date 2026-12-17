@@ -45,10 +45,8 @@ class DatabaseMigrationRefreshCommandTest extends TestCase
         $console->expects('find')->with('migrate')->returns($migrateCommand);
         $dispatcher->expects('dispatch')->with(Argument::type(DatabaseRefreshed::class));
 
-        $expected = (string) new ArrayInput(['--force' => true, 'command' => 'migrate:reset']);
-        $expectedMigrate = (string) new ArrayInput(['--force' => true, 'command' => 'migrate']);
-        $resetCommand->expects('run')->with(Argument::satisfies(fn ($input): bool => (string) $input === $expected), Argument::any());
-        $migrateCommand->expects('run')->with(Argument::satisfies(fn ($input): bool => (string) $input === $expectedMigrate), Argument::any());
+        $resetCommand->expects('run')->with(Argument::satisfies(fn ($input): bool => (string) $input === (string) new ArrayInput(['--force' => true, 'command' => 'migrate:reset'])), Argument::any());
+        $migrateCommand->expects('run')->with(Argument::satisfies(fn ($input): bool => (string) $input === (string) new ArrayInput(['--force' => true, 'command' => 'migrate'])), Argument::any());
 
         $this->runCommand($command);
     }
@@ -72,10 +70,8 @@ class DatabaseMigrationRefreshCommandTest extends TestCase
         $console->expects('find')->with('migrate')->returns($migrateCommand);
         $dispatcher->expects('dispatch')->with(Argument::type(DatabaseRefreshed::class));
 
-        $expected = (string) new ArrayInput(['--step' => 2, '--force' => true, 'command' => 'migrate:rollback']);
-        $expectedMigrate = (string) new ArrayInput(['--force' => true, 'command' => 'migrate']);
-        $rollbackCommand->expects('run')->with(Argument::satisfies(fn ($input): bool => (string) $input === $expected), Argument::any());
-        $migrateCommand->expects('run')->with(Argument::satisfies(fn ($input): bool => (string) $input === $expectedMigrate), Argument::any());
+        $rollbackCommand->expects('run')->with(Argument::satisfies(fn ($input): bool => (string) $input === (string) new ArrayInput(['--step' => 2, '--force' => true, 'command' => 'migrate:rollback'])), Argument::any());
+        $migrateCommand->expects('run')->with(Argument::satisfies(fn ($input): bool => (string) $input === (string) new ArrayInput(['--force' => true, 'command' => 'migrate'])), Argument::any());
 
         $this->runCommand($command, ['--step' => 2]);
     }

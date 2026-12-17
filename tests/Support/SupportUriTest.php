@@ -14,7 +14,7 @@ class SupportUriTest extends TestCase
 {
     use TestsInteractsWithDataContract;
 
-    public function test_can_build_special_urls()
+    public function test_can_build_special_urls(): void
     {
         Uri::setUrlGeneratorResolver(fn (): CustomUrlGeneratorResolver => new CustomUrlGeneratorResolver);
 
@@ -25,7 +25,7 @@ class SupportUriTest extends TestCase
         $this->assertSame('https://laravel.com/action', Uri::action('')->value());
     }
 
-    public function test_basic_uri_interactions()
+    public function test_basic_uri_interactions(): void
     {
         $uri = Uri::of($originalUri = 'https://laravel.com/docs/installation');
 
@@ -53,7 +53,7 @@ class SupportUriTest extends TestCase
         $this->assertSame('taylor:password@laravel.com', $uri->authority());
     }
 
-    public function test_idn_host_is_converted_without_disturbing_userinfo()
+    public function test_idn_host_is_converted_without_disturbing_userinfo(): void
     {
         // Only the host label may be IDN-mapped; userinfo must be left intact so
         // UTS-46 folding cannot relocate the "@" boundary or mangle credentials.
@@ -65,7 +65,7 @@ class SupportUriTest extends TestCase
     }
 
     #[DataProvider('idnHostProvider')]
-    public function test_idn_hosts_are_converted_to_punycode(string $uri, string $expectedHost)
+    public function test_idn_hosts_are_converted_to_punycode(string $uri, string $expectedHost): void
     {
         $this->assertSame($expectedHost, Uri::of($uri)->host());
     }
@@ -82,7 +82,7 @@ class SupportUriTest extends TestCase
     }
 
     #[DataProvider('idnDelimiterSmugglingProvider')]
-    public function test_idn_hosts_with_fullwidth_uri_delimiters_are_rejected(string $uri)
+    public function test_idn_hosts_with_fullwidth_uri_delimiters_are_rejected(string $uri): void
     {
         $this->expectException(InvalidUriException::class);
 
@@ -100,7 +100,7 @@ class SupportUriTest extends TestCase
         ];
     }
 
-    public function test_is_empty_and_is_not_empty()
+    public function test_is_empty_and_is_not_empty(): void
     {
         $this->assertTrue(Uri::of('')->isEmpty());
         $this->assertFalse(Uri::of('')->isNotEmpty());
@@ -109,7 +109,7 @@ class SupportUriTest extends TestCase
         $this->assertTrue(Uri::of('https://laravel.com')->isNotEmpty());
     }
 
-    public function test_origin()
+    public function test_origin(): void
     {
         $this->assertSame('https://github.com:80', Uri::of('https://github.com:80/a/b#x')->origin());
         $this->assertSame('https://a.com', Uri::of('https://A.com:443/x')->origin());
@@ -122,7 +122,7 @@ class SupportUriTest extends TestCase
         $this->assertNull(Uri::of('')->origin());
     }
 
-    public function test_without_fragment()
+    public function test_without_fragment(): void
     {
         $uri = Uri::of('https://laravel.com/docs/installation#introduction');
 
@@ -137,7 +137,7 @@ class SupportUriTest extends TestCase
         $this->assertSame('introduction', $uri->fragment());
     }
 
-    public function test_without_fragment_on_uri_without_fragment()
+    public function test_without_fragment_on_uri_without_fragment(): void
     {
         $uri = Uri::of('https://laravel.com/docs');
 
@@ -147,7 +147,7 @@ class SupportUriTest extends TestCase
         $this->assertSame('https://laravel.com/docs', $withoutFragment->value());
     }
 
-    public function test_complicated_query_string_parsing()
+    public function test_complicated_query_string_parsing(): void
     {
         $uri = Uri::of('https://example.com/users?key_1=value&key_2[sub_field]=value&key_3[]=value&key_4[9]=value&key_5[][][foo][9]=bar&key.6=value&flag_value');
 
@@ -178,7 +178,7 @@ class SupportUriTest extends TestCase
         $this->assertSame('key_1=value&key_2[sub_field]=value&key_3[]=value&key_4[9]=value&key_5[][][foo][9]=bar&key.6=value&flag_value', $uri->query()->decode());
     }
 
-    public function test_uri_building()
+    public function test_uri_building(): void
     {
         $uri = Uri::of();
 
@@ -197,7 +197,7 @@ class SupportUriTest extends TestCase
         $this->assertEquals($expected, $uri->toString());
     }
 
-    public function test_to_stringable()
+    public function test_to_stringable(): void
     {
         $uri = Uri::of('https://laravel.com/docs/installation?version=1#hello');
 
@@ -208,7 +208,7 @@ class SupportUriTest extends TestCase
         $this->assertSame($uri->value(), (string) $stringable);
     }
 
-    public function test_complicated_query_string_manipulation()
+    public function test_complicated_query_string_manipulation(): void
     {
         $uri = Uri::of('https://laravel.com');
 
@@ -242,7 +242,7 @@ class SupportUriTest extends TestCase
         $this->assertEquals(['tag' => ['foo', 'bar']], $uri->pushOntoQuery('tag', 'bar')->query()->all());
     }
 
-    public function test_query_strings_with_dots_can_be_replaced_or_merged_consistently()
+    public function test_query_strings_with_dots_can_be_replaced_or_merged_consistently(): void
     {
         $uri = Uri::of('https://dot.test/?foo.bar=baz');
 
@@ -250,7 +250,7 @@ class SupportUriTest extends TestCase
         $this->assertSame('foo[bar]=zab', $uri->replaceQuery(['foo.bar' => 'zab'])->query()->decode());
     }
 
-    public function test_query_strings_with_asterisks_are_treated_as_literal_keys()
+    public function test_query_strings_with_asterisks_are_treated_as_literal_keys(): void
     {
         $uri = Uri::of('https://laravel.com/?role=user&tenant=10');
 
@@ -269,28 +269,28 @@ class SupportUriTest extends TestCase
         $this->assertEquals(['*' => 'admin'], $uri->withQuery(['*' => 'admin'], merge: false)->query()->all());
     }
 
-    public function test_with_query_if_missing_treats_asterisks_as_literal_keys()
+    public function test_with_query_if_missing_treats_asterisks_as_literal_keys(): void
     {
         $uri = Uri::of('https://laravel.com/?role=user&tenant=10');
 
         $this->assertEquals(['role' => 'user', 'tenant' => '10', '*' => 'admin'], $uri->withQueryIfMissing(['*' => 'admin'])->query()->all());
     }
 
-    public function test_decoding_the_entire_uri()
+    public function test_decoding_the_entire_uri(): void
     {
         $uri = Uri::of('https://laravel.com/docs/11.x/installation')->withQuery(['tags' => ['first', 'second']]);
 
         $this->assertSame('https://laravel.com/docs/11.x/installation?tags[0]=first&tags[1]=second', $uri->decode());
     }
 
-    public function test_decoding_the_entire_uri_preserves_the_fragment()
+    public function test_decoding_the_entire_uri_preserves_the_fragment(): void
     {
         $uri = Uri::of('https://laravel.com/docs/11.x/routing?q=laravel%20docs#route-model-binding');
 
         $this->assertSame('https://laravel.com/docs/11.x/routing?q=laravel docs#route-model-binding', $uri->decode());
     }
 
-    public function test_with_query_if_missing()
+    public function test_with_query_if_missing(): void
     {
         // Test adding new parameters while preserving existing ones
         $uri = Uri::of('https://laravel.com?existing=value');
@@ -352,7 +352,7 @@ class SupportUriTest extends TestCase
         ], $uri->query()->all());
     }
 
-    public function test_with_query_prevents_empty_query_string()
+    public function test_with_query_prevents_empty_query_string(): void
     {
         $uri = Uri::of('https://laravel.com');
 
@@ -360,7 +360,7 @@ class SupportUriTest extends TestCase
         $this->assertSame('https://laravel.com', (string) $uri->withQuery([]));
     }
 
-    public function test_path_segments()
+    public function test_path_segments(): void
     {
         $uri = Uri::of('https://laravel.com');
 
@@ -384,7 +384,7 @@ class SupportUriTest extends TestCase
         $this->assertCount(3, $uri->pathSegments());
     }
 
-    public function test_macroable()
+    public function test_macroable(): void
     {
         Uri::macro('myMacro', function () {
             return $this->withPath('foobar');
@@ -395,161 +395,161 @@ class SupportUriTest extends TestCase
         $this->assertSame('https://laravel.com/foobar', (string) $uri->myMacro());
     }
 
-    public function test_exists_method()
+    public function test_exists_method(): void
     {
         $this->assertDataExistsContract();
         $this->assertDataExistsNestedContract();
     }
 
-    public function test_has_method()
+    public function test_has_method(): void
     {
         $this->assertDataHasContract();
         $this->assertDataHasNestedContract();
     }
 
-    public function test_has_any_method()
+    public function test_has_any_method(): void
     {
         $this->assertDataHasAnyContract();
         $this->assertDataHasAnyNestedContract();
     }
 
-    public function test_when_has_method()
+    public function test_when_has_method(): void
     {
         $this->assertDataWhenHasContract();
         $this->assertDataWhenHasNestedContract();
     }
 
-    public function test_filled_method()
+    public function test_filled_method(): void
     {
         $this->assertDataFilledContract();
         $this->assertDataFilledNestedContract();
     }
 
-    public function test_is_not_filled_method()
+    public function test_is_not_filled_method(): void
     {
         $this->assertDataIsNotFilledContract();
         $this->assertDataIsNotFilledNestedContract();
     }
 
-    public function test_any_filled_method()
+    public function test_any_filled_method(): void
     {
         $this->assertDataAnyFilledContract();
         $this->assertDataAnyFilledNestedContract();
     }
 
-    public function test_when_filled_method()
+    public function test_when_filled_method(): void
     {
         $this->assertDataWhenFilledContract();
         $this->assertDataWhenFilledNestedContract();
     }
 
-    public function test_when_enum_method()
+    public function test_when_enum_method(): void
     {
         $this->assertDataWhenEnumContract();
     }
 
-    public function test_missing_method()
+    public function test_missing_method(): void
     {
         $this->assertDataMissingContract();
         $this->assertDataMissingNestedContract();
     }
 
-    public function test_when_missing_method()
+    public function test_when_missing_method(): void
     {
         $this->assertDataWhenMissingContract();
         $this->assertDataWhenMissingNestedContract();
     }
 
-    public function test_str_method()
+    public function test_str_method(): void
     {
         $this->assertDataStrContract();
     }
 
-    public function test_string_method()
+    public function test_string_method(): void
     {
         $this->assertDataStringContract();
         $this->assertDataStringStrictContract();
     }
 
-    public function test_boolean_method()
+    public function test_boolean_method(): void
     {
         $this->assertDataBooleanContract();
         $this->assertDataBooleanStrictContract();
     }
 
-    public function test_integer_method()
+    public function test_integer_method(): void
     {
         $this->assertDataIntegerContract();
         $this->assertDataIntegerStrictContract();
     }
 
-    public function test_float_method()
+    public function test_float_method(): void
     {
         $this->assertDataFloatContract();
         $this->assertDataFloatStrictContract();
     }
 
-    public function test_clamp_method()
+    public function test_clamp_method(): void
     {
         $this->assertDataClampContract();
     }
 
-    public function test_date_method()
+    public function test_date_method(): void
     {
         $this->assertDataDateContract();
     }
 
-    public function test_interval_method()
+    public function test_interval_method(): void
     {
         $this->assertDataIntervalContract();
     }
 
-    public function test_uuid_method()
+    public function test_uuid_method(): void
     {
         $this->assertDataUuidContract();
     }
 
-    public function test_ulid_method()
+    public function test_ulid_method(): void
     {
         $this->assertDataUlidContract();
     }
 
-    public function test_enum_method()
+    public function test_enum_method(): void
     {
         $this->assertDataEnumContract();
         $this->assertDataEnumNestedContract();
     }
 
-    public function test_enums_method()
+    public function test_enums_method(): void
     {
         $this->assertDataEnumsContract();
     }
 
-    public function test_array_method()
+    public function test_array_method(): void
     {
         $this->assertDataArrayContract();
     }
 
-    public function test_collect_method()
+    public function test_collect_method(): void
     {
         $this->assertDataCollectContract();
         $this->assertDataCollectNestedContract();
     }
 
-    public function test_only_method()
+    public function test_only_method(): void
     {
         $this->assertDataOnlyContract();
         $this->assertDataOnlyNestedContract();
     }
 
-    public function test_except_method()
+    public function test_except_method(): void
     {
         $this->assertDataExceptContract();
         $this->assertDataExceptNestedContract();
     }
 
     #[DataProvider('authorityBackslashProvider')]
-    public function test_backslashes_delimiting_the_authority_are_parsed_like_browsers(string $uri, string $host, string $value)
+    public function test_backslashes_delimiting_the_authority_are_parsed_like_browsers(string $uri, string $host, string $value): void
     {
         $uri = Uri::of($uri);
 
@@ -572,14 +572,14 @@ class SupportUriTest extends TestCase
         ];
     }
 
-    public function test_backslashes_outside_the_authority_are_not_normalized()
+    public function test_backslashes_outside_the_authority_are_not_normalized(): void
     {
         $this->assertSame('https://laravel.com/a%5Cb?x=%5C#%5C', Uri::of('https://laravel.com/a\b?x=\#\\')->value());
         $this->assertSame('laravel.com', Uri::of('https://laravel.com?x=\@evil.com')->host());
         $this->assertSame('laravel.com', Uri::of('https://laravel.com#\@evil.com')->host());
     }
 
-    public function test_backslashes_in_non_special_scheme_authority_are_not_normalized()
+    public function test_backslashes_in_non_special_scheme_authority_are_not_normalized(): void
     {
         $uri = Uri::of('foo://evil.com\@laravel.com');
 
