@@ -2,12 +2,12 @@
 
 namespace Illuminate\Tests\Database;
 
+use Fledge\Support\Uuid;
 use Illuminate\Database\Eloquent\Casts\AsBinary;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\BinaryCodec;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
-use Ramsey\Uuid\Uuid;
 use Symfony\Component\Uid\Ulid;
 
 class DatabaseEloquentAsBinaryCastTest extends TestCase

@@ -2,6 +2,17 @@
 
 All Fledge-specific changes on top of Laravel upstream. For Laravel's own changelog, see [CHANGELOG.md](CHANGELOG.md).
 
+## v13.48.0.3 - 2026-12-19
+
+### Changed
+- `ramsey/uuid` is replaced by `webpatser/uuid` (`^4.0.1`), behind the new adapter `Fledge\Support\Uuid`. The adapter keeps the ramsey-style API (`uuid4()`, `uuid7()`, `ordered()`, `fromString()`, `fromBytes()`, `isValid()`, `isVersion()`, `toString()`, `getBytes()`, `getHex()`, `getUrn()`, `getVersion()`, `equals()`, `compareTo()`, `getDateTime()`), so `Str::uuid()`, `Str::uuid7()`, `Str::orderedUuid()` and `Str::freezeUuids()` behave as before. `orderedUuid()` keeps the ramsey timestamp-first COMB layout.
+- `Str::uuid()`, `uuid7()`, `orderedUuid()`, `freezeUuids()`, `InteractsWithData::uuid()` and the `Request` facade now return `Fledge\Support\Uuid` instead of `Ramsey\Uuid\UuidInterface`. `BinaryCodec::encode()` accepts `Uuid|Ulid|string|null`.
+
+### Breaking
+- `instanceof Ramsey\Uuid\UuidInterface` checks and type hints on it no longer match. `getHex()` returns a string instead of `Hexadecimal`. Ramsey-only methods such as `getFields()`, `getInteger()` and `getNumberConverter()` are gone. Invalid input throws `InvalidArgumentException` (ramsey's exception was a subclass, so `catch (InvalidArgumentException)` keeps working).
+- `Str::isUuid($value, $version)` with a version argument now accepts only the canonical hyphenated form (same as without a version). ramsey also accepted the unhyphenated form, braces and the `urn:uuid:` prefix.
+- Still working: `(string) Str::uuid()`, `->toString()`, `->getBytes()`, `->equals()`, `->getDateTime()`, `json_encode` and `serialize`.
+
 ## v13.48.0.2 - 2026-12-17
 
 ### Changed

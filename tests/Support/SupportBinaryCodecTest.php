@@ -2,11 +2,11 @@
 
 namespace Illuminate\Tests\Support;
 
+use Fledge\Support\Uuid;
 use Illuminate\Support\BinaryCodec;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Ramsey\Uuid\Uuid;
 use Symfony\Component\Uid\Ulid;
 
 class SupportBinaryCodecTest extends TestCase

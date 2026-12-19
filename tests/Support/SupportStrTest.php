@@ -3,6 +3,7 @@
 namespace Illuminate\Tests\Support;
 
 use Exception;
+use Fledge\Support\Uuid;
 use Generator;
 use Illuminate\Container\Container;
 use Illuminate\Support\Str;
@@ -10,7 +11,6 @@ use Illuminate\Tests\Support\Fixtures\StringableObjectStub;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Ramsey\Uuid\UuidInterface;
 use ReflectionClass;
 use TypeError;
 use ValueError;
@@ -1545,9 +1545,9 @@ class SupportStrTest extends TestCase
 
     public function testUuid(): void
     {
-        $this->assertInstanceOf(UuidInterface::class, Str::uuid());
-        $this->assertInstanceOf(UuidInterface::class, Str::orderedUuid());
-        $this->assertInstanceOf(UuidInterface::class, Str::uuid7());
+        $this->assertInstanceOf(Uuid::class, Str::uuid());
+        $this->assertInstanceOf(Uuid::class, Str::orderedUuid());
+        $this->assertInstanceOf(Uuid::class, Str::uuid7());
     }
 
     public function testAsciiNull(): void

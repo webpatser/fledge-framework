@@ -4,9 +4,9 @@ namespace Illuminate\Support;
 
 use Carbon\Carbon as BaseCarbon;
 use Carbon\CarbonImmutable as BaseCarbonImmutable;
+use Fledge\Support\Uuid;
 use Illuminate\Support\Traits\Conditionable;
 use Illuminate\Support\Traits\Dumpable;
-use Ramsey\Uuid\Uuid;
 use Symfony\Component\Uid\Ulid;
 
 use function is_string;

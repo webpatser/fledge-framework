@@ -4,6 +4,7 @@ namespace Illuminate\Foundation\Cloud;
 
 use Closure;
 use DateTimeZone;
+use Fledge\Support\Uuid;
 use Illuminate\Console\Application as ConsoleApplication;
 use Illuminate\Console\Scheduling\CallbackEvent as CallbackTask;
 use Illuminate\Console\Scheduling\Event as ScheduledTask;
@@ -23,7 +24,6 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Request;
 use Illuminate\View\ViewException;
-use Ramsey\Uuid\Uuid;
 use ReflectionClass;
 use ReflectionFunction;
 use RuntimeException;

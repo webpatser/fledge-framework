@@ -4,6 +4,7 @@ namespace Illuminate\Tests\Foundation\Cloud;
 
 use Closure;
 use Exception;
+use Fledge\Support\Uuid;
 use Illuminate\Auth\GenericUser;
 use Illuminate\Console\Application;
 use Illuminate\Console\Events\ScheduledTaskFinished;
@@ -49,7 +50,6 @@ use Orchestra\Testbench\Attributes\WithMigration;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Ramsey\Uuid\Uuid;
 use RuntimeException;
 use stdClass;
 use Symfony\Component\Console\Input\RawInputInterface;

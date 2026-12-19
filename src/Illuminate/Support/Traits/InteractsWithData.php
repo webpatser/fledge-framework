@@ -4,12 +4,12 @@ namespace Illuminate\Support\Traits;
 
 use Carbon\CarbonInterval;
 use Carbon\Unit;
+use Fledge\Support\Uuid;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Number;
 use Illuminate\Support\Stringable;
-use Ramsey\Uuid\Uuid;
 use stdClass;
 use Symfony\Component\Uid\Ulid;
 
@@ -422,9 +422,9 @@ trait InteractsWithData
      * Retrieve data from the instance as a UUID instance.
      *
      * @param  string  $key
-     * @return \Ramsey\Uuid\UuidInterface|null
+     * @return \Fledge\Support\Uuid|null
      *
-     * @throws \Ramsey\Uuid\Exception\InvalidUuidStringException
+     * @throws \InvalidArgumentException
      */
     public function uuid($key)
     {

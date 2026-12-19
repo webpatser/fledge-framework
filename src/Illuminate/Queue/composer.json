@@ -26,7 +26,7 @@
         "illuminate/reflection": "^13.0",
         "illuminate/support": "^13.0",
         "laravel/serializable-closure": "^2.1.0",
-        "ramsey/uuid": "^4.7",
+        "webpatser/uuid": "^4.0.1",
         "symfony/process": "^8.1.12"
     },
     "suggest": {

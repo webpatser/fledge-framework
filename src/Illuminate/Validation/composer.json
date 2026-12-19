@@ -31,7 +31,7 @@
     },
     "suggest": {
         "illuminate/database": "Required to use the database presence verifier (^13.0).",
-        "ramsey/uuid": "Required to use Validator::validateUuid() (^4.7)."
+        "webpatser/uuid": "Required to use Validator::validateUuid() (^4.0)."
     },
     "minimum-stability": "dev",
     "autoload": {

@@ -8,6 +8,7 @@ use Aws\Exception\AwsException;
 use Aws\MockHandler;
 use Aws\Result;
 use Aws\Sqs\SqsClient;
+use Fledge\Support\Uuid;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\LostConnectionDetector;
 use Illuminate\Foundation\Cloud\AgentAwareLostConnectionDetector;
@@ -47,7 +48,6 @@ use Orchestra\Testbench\Attributes\WithMigration;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\Attributes\TestWith;
-use Ramsey\Uuid\Uuid;
 use RuntimeException;
 use Throwable;
 

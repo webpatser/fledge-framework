@@ -3,6 +3,7 @@
 namespace Illuminate\Support;
 
 use Closure;
+use Fledge\Support\Uuid;
 use Illuminate\Support\Traits\Macroable;
 use InvalidArgumentException;
 use League\CommonMark\Environment\Environment;
@@ -10,12 +11,6 @@ use League\CommonMark\Extension\GithubFlavoredMarkdownExtension;
 use League\CommonMark\Extension\InlinesOnly\InlinesOnlyExtension;
 use League\CommonMark\GithubFlavoredMarkdownConverter;
 use League\CommonMark\MarkdownConverter;
-use Ramsey\Uuid\Codec\TimestampFirstCombCodec;
-use Ramsey\Uuid\Exception\InvalidUuidStringException;
-use Ramsey\Uuid\Generator\CombGenerator;
-use Ramsey\Uuid\Rfc4122\FieldsInterface;
-use Ramsey\Uuid\Uuid;
-use Ramsey\Uuid\UuidFactory;
 use Symfony\Component\Uid\Ulid;
 use Throwable;
 use Traversable;
@@ -65,7 +60,7 @@ class Str
     /**
      * The callback that should be used to generate UUIDs.
      *
-     * @var (callable(): \Ramsey\Uuid\UuidInterface)|null
+     * @var (callable(): \Fledge\Support\Uuid)|null
      */
     protected static $uuidFactory;
 
@@ -700,29 +695,7 @@ class Str
             return preg_match('/^[\da-fA-F]{8}-[\da-fA-F]{4}-[\da-fA-F]{4}-[\da-fA-F]{4}-[\da-fA-F]{12}$/D', $value) > 0;
         }
 
-        $factory = new UuidFactory;
-
-        try {
-            $factoryUuid = $factory->fromString($value);
-        } catch (InvalidUuidStringException) {
-            return false;
-        }
-
-        $fields = $factoryUuid->getFields();
-
-        if (! ($fields instanceof FieldsInterface)) {
-            return false;
-        }
-
-        if ($version === 0 || $version === 'nil') {
-            return $fields->isNil();
-        }
-
-        if ($version === 'max') {
-            return $fields->isMax();
-        }
-
-        return $fields->getVersion() === $version;
+        return Uuid::isVersion($value, $version);
     }
 
     /**
@@ -2103,7 +2076,7 @@ class Str
     /**
      * Generate a UUID (version 4).
      *
-     * @return \Ramsey\Uuid\UuidInterface
+     * @return \Fledge\Support\Uuid
      */
     public static function uuid()
     {
@@ -2116,7 +2089,7 @@ class Str
      * Generate a UUID (version 7).
      *
      * @param  \DateTimeInterface|null  $time
-     * @return \Ramsey\Uuid\UuidInterface
+     * @return \Fledge\Support\Uuid
      */
     public static function uuid7($time = null)
     {
@@ -2128,7 +2101,7 @@ class Str
     /**
      * Generate a time-ordered UUID.
      *
-     * @return \Ramsey\Uuid\UuidInterface
+     * @return \Fledge\Support\Uuid
      */
     public static function orderedUuid()
     {
@@ -2136,24 +2109,13 @@ class Str
             return call_user_func(static::$uuidFactory);
         }
 
-        $factory = new UuidFactory;
-
-        $factory->setRandomGenerator(new CombGenerator(
-            $factory->getRandomGenerator(),
-            $factory->getNumberConverter()
-        ));
-
-        $factory->setCodec(new TimestampFirstCombCodec(
-            $factory->getUuidBuilder()
-        ));
-
-        return $factory->uuid4();
+        return Uuid::ordered();
     }
 
     /**
      * Set the callable that will be used to generate UUIDs.
      *
-     * @param  (callable(): \Ramsey\Uuid\UuidInterface)|null  $factory
+     * @param  (callable(): \Fledge\Support\Uuid)|null  $factory
      * @return void
      */
     public static function createUuidsUsing(?callable $factory = null)
@@ -2164,8 +2126,8 @@ class Str
     /**
      * Set the sequence that will be used to generate UUIDs.
      *
-     * @param  \Ramsey\Uuid\UuidInterface[]  $sequence
-     * @param  (callable(): \Ramsey\Uuid\UuidInterface)|null  $whenMissing
+     * @param  \Fledge\Support\Uuid[]  $sequence
+     * @param  (callable(): \Fledge\Support\Uuid)|null  $whenMissing
      * @return void
      */
     public static function createUuidsUsingSequence(array $sequence, $whenMissing = null)
@@ -2198,8 +2160,8 @@ class Str
     /**
      * Always return the same UUID when generating new UUIDs.
      *
-     * @param  (\Closure(\Ramsey\Uuid\UuidInterface): mixed)|null  $callback
-     * @return \Ramsey\Uuid\UuidInterface
+     * @param  (\Closure(\Fledge\Support\Uuid): mixed)|null  $callback
+     * @return \Fledge\Support\Uuid
      */
     public static function freezeUuids(?Closure $callback = null)
     {

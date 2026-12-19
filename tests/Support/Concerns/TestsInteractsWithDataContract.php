@@ -4,6 +4,7 @@ namespace Illuminate\Tests\Support\Concerns;
 
 use Carbon\CarbonInterval;
 use Carbon\Unit;
+use Fledge\Support\Uuid;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Stringable;
@@ -12,7 +13,6 @@ use Illuminate\Tests\Support\Fixtures\TestEnum;
 use Illuminate\Tests\Support\Fixtures\TestIntegerBackedEnum;
 use Illuminate\Tests\Support\Fixtures\TestStringBackedEnum;
 use InvalidArgumentException;
-use Ramsey\Uuid\UuidInterface;
 use Symfony\Component\Uid\Ulid;
 
 use function dirname;
@@ -866,7 +866,7 @@ trait TestsInteractsWithDataContract
         $this->assertNull($data->uuid('doesnt_exist'));
 
         $uuid = $data->uuid('as_uuid');
-        $this->assertInstanceOf(UuidInterface::class, $uuid);
+        $this->assertInstanceOf(Uuid::class, $uuid);
         $this->assertSame('a0a2a2d2-0b87-4a18-83f2-2529882be2de', $uuid->toString());
 
         $this->assertTrue($data->uuid('as_uppercase')->equals($uuid));
